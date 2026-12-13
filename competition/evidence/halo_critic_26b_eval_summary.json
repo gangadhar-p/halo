@@ -1,0 +1,415 @@
+{
+  "champion_id": "Trace Critic 26B",
+  "adapter_name": "v3bal_cont_soup345",
+  "adapter_repo": "gangadhar-payyavula/trace-critic-26b",
+  "adapter_rev": "f93c67c2304b2addef5306a5345680d86c4f3faa",
+  "adapter_tag": "v3-soup345",
+  "adapter_safetensors_sha256": "195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16",
+  "dataset_repo": "gangadhar-payyavula/trace-critic-data",
+  "dataset_rev": "aae61b3ffcee5a8644879767ee858deab1eb1e20",
+  "trajectories_repo": "gangadhar-payyavula/trace-critic-trajectories",
+  "trajectories_rev": "dea88aa6484012158ae23824cb6a2bad977d72d2",
+  "hardware": "RTX 6000 PRO",
+  "gpus": 1,
+  "repeats": 3,
+  "eval_sh_minutes_mean": 12.8,
+  "eval_sh_elapsed_s": [
+    790,
+    745,
+    778
+  ],
+  "test512_v3_hf_mean": 0.8617,
+  "test512_v3_base_mean": 0.6953,
+  "eval_sh_test512_v3": {
+    "base_auroc": {
+      "mean": 0.6953,
+      "std": 0.0164,
+      "values": [
+        0.7104,
+        0.703,
+        0.6724
+      ]
+    },
+    "champ_auroc": {
+      "mean": 0.8617,
+      "std": 0.0061,
+      "values": [
+        0.8598,
+        0.8699,
+        0.8553
+      ]
+    },
+    "delta_auroc": {
+      "mean": 0.1664,
+      "std": 0.0137,
+      "values": [
+        0.1494,
+        0.1669,
+        0.1829
+      ]
+    },
+    "champ_brier": {
+      "mean": 0.1528,
+      "std": 0.003,
+      "values": [
+        0.1539,
+        0.1487,
+        0.1558
+      ]
+    },
+    "base_brier": {
+      "mean": 0.3235,
+      "std": 0.0159,
+      "values": [
+        0.3055,
+        0.3209,
+        0.3441
+      ]
+    },
+    "macro_stop": {
+      "mean": 0.8295,
+      "std": 0.0112,
+      "values": [
+        0.8453,
+        0.8206,
+        0.8225
+      ]
+    },
+    "leaf_auroc": {
+      "mean": 0.9552,
+      "std": 0.0031,
+      "values": [
+        0.9517,
+        0.9593,
+        0.9547
+      ]
+    },
+    "group_auroc": {
+      "mean": 0.9203,
+      "std": 0.004,
+      "values": [
+        0.9147,
+        0.9235,
+        0.9227
+      ]
+    }
+  },
+  "eval_sh_fresh256": {
+    "base_auroc": {
+      "mean": 0.5154,
+      "std": 0.0033,
+      "values": [
+        0.5108,
+        0.5169,
+        0.5184
+      ]
+    },
+    "champ_auroc": {
+      "mean": 0.6978,
+      "std": 0.0003,
+      "values": [
+        0.6979,
+        0.6974,
+        0.6982
+      ]
+    },
+    "delta_auroc": {
+      "mean": 0.1825,
+      "std": 0.0033,
+      "values": [
+        0.1871,
+        0.1805,
+        0.1798
+      ]
+    },
+    "champ_brier": {
+      "mean": 0.2221,
+      "std": 0.0001,
+      "values": [
+        0.222,
+        0.2221,
+        0.2222
+      ]
+    }
+  },
+  "test512_v6_hf_seed42": {
+    "n": 512,
+    "base_auroc": 0.6975,
+    "w2a_auroc": 0.8587,
+    "w2a_brier": 0.1506,
+    "w2a_macro_stop": 0.8102,
+    "champ_auroc": 0.8688,
+    "champ_brier": 0.1474,
+    "champ_macro_stop": 0.8267,
+    "champ_leaf_auroc": 0.9622,
+    "champ_group_auroc": 0.9219,
+    "delta_vs_base": 0.1713,
+    "delta_vs_w2a": 0.0101
+  },
+  "test_stop1024_hf_seed42": {
+    "n": 1024,
+    "base_auroc": 0.6963,
+    "champ_auroc": 0.8389,
+    "champ_brier": 0.1671,
+    "champ_macro_stop": 0.8218,
+    "champ_leaf_auroc": 0.9548,
+    "champ_group_auroc": 0.9309,
+    "delta_vs_base": 0.1426
+  },
+  "vllm_0320_seed42": {
+    "container": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "test512_v3_base": {
+      "n": 512,
+      "pooled_auroc": 0.713,
+      "macro_auroc": 0.6454,
+      "brier": 0.3047,
+      "ce": 1.9301,
+      "acc": 0.6719,
+      "per_source": {
+        "browser": {
+          "n": 76,
+          "auroc": 0.8746,
+          "brier": 0.1871
+        },
+        "desktop": {
+          "n": 59,
+          "auroc": 0.612,
+          "brier": 0.1891
+        },
+        "ptb": {
+          "n": 76,
+          "auroc": 0.4769,
+          "brier": 0.2874
+        },
+        "pybot": {
+          "n": 76,
+          "auroc": 0.5777,
+          "brier": 0.4478
+        },
+        "safety": {
+          "n": 75,
+          "auroc": 0.5423,
+          "brier": 0.4334
+        },
+        "swe": {
+          "n": 75,
+          "auroc": 0.6695,
+          "brier": 0.2967
+        },
+        "terminal": {
+          "n": 75,
+          "auroc": 0.7644,
+          "brier": 0.2668
+        }
+      },
+      "both_top20": 512,
+      "imputed_rows": 0,
+      "strict_logprobs": true,
+      "gen_s": 299.16,
+      "tok_s": 6826.1
+    },
+    "test512_v3_champ": {
+      "n": 512,
+      "pooled_auroc": 0.861,
+      "macro_auroc": 0.8092,
+      "brier": 0.153,
+      "ce": 0.4612,
+      "acc": 0.7773,
+      "per_source": {
+        "browser": {
+          "n": 76,
+          "auroc": 0.8991,
+          "brier": 0.1413
+        },
+        "desktop": {
+          "n": 59,
+          "auroc": 0.7659,
+          "brier": 0.1438
+        },
+        "ptb": {
+          "n": 76,
+          "auroc": 0.7018,
+          "brier": 0.166
+        },
+        "pybot": {
+          "n": 76,
+          "auroc": 0.5927,
+          "brier": 0.2469
+        },
+        "safety": {
+          "n": 75,
+          "auroc": 0.973,
+          "brier": 0.07
+        },
+        "swe": {
+          "n": 75,
+          "auroc": 0.8305,
+          "brier": 0.1689
+        },
+        "terminal": {
+          "n": 75,
+          "auroc": 0.9015,
+          "brier": 0.1309
+        }
+      },
+      "both_top20": 512,
+      "imputed_rows": 0,
+      "strict_logprobs": true,
+      "gen_s": 317.81,
+      "tok_s": 6425.7
+    },
+    "fresh_s3_base": {
+      "n": 157,
+      "pooled_auroc": 0.5956,
+      "macro_auroc": 0.5956,
+      "brier": 0.3601,
+      "ce": 1.8696,
+      "acc": 0.6115,
+      "per_source": {
+        "swe": {
+          "n": 157,
+          "auroc": 0.5956,
+          "brier": 0.3601
+        }
+      },
+      "both_top20": 157,
+      "imputed_rows": 0,
+      "strict_logprobs": true,
+      "gen_s": 57.43,
+      "tok_s": 7071.3
+    },
+    "fresh_s3_champ": {
+      "n": 157,
+      "pooled_auroc": 0.772,
+      "macro_auroc": 0.772,
+      "brier": 0.1832,
+      "ce": 0.5459,
+      "acc": 0.707,
+      "per_source": {
+        "swe": {
+          "n": 157,
+          "auroc": 0.772,
+          "brier": 0.1832
+        }
+      },
+      "both_top20": 157,
+      "imputed_rows": 0,
+      "strict_logprobs": true,
+      "gen_s": 60.75,
+      "tok_s": 6685.1
+    }
+  },
+  "general_check_60": {
+    "base": {
+      "passed": 57,
+      "total": 60,
+      "rate": 0.95,
+      "categories": {
+        "math": {
+          "passed": 8,
+          "total": 10,
+          "rate": 0.8
+        },
+        "json_schema": {
+          "passed": 9,
+          "total": 10,
+          "rate": 0.9
+        },
+        "instruction": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "code": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "general_knowledge": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "tool_use": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        }
+      }
+    },
+    "ours": {
+      "passed": 54,
+      "total": 60,
+      "rate": 0.9,
+      "categories": {
+        "math": {
+          "passed": 6,
+          "total": 10,
+          "rate": 0.6
+        },
+        "json_schema": {
+          "passed": 9,
+          "total": 10,
+          "rate": 0.9
+        },
+        "instruction": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "code": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "general_knowledge": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "tool_use": {
+          "passed": 9,
+          "total": 10,
+          "rate": 0.9
+        }
+      }
+    }
+  },
+  "val_union1269_selection": {
+    "n": 1269,
+    "w2a_auroc": 0.8124,
+    "s3_auroc": 0.8218,
+    "champ_auroc": 0.8311,
+    "delta_vs_w2a_pp": 1.87,
+    "ci95_vs_w2a_pp": [
+      1.21,
+      2.56
+    ],
+    "p_beat_w2a": 1.0,
+    "delta_vs_s3_pp": 0.93,
+    "ci95_vs_s3_pp": [
+      0.36,
+      1.5
+    ],
+    "p_beat_s3": 1.0,
+    "macro_7dom": 0.8021,
+    "brier_val512": 0.1568,
+    "brier_val_stop1024": 0.162
+  },
+  "model_display_name": "Trace Critic 26B",
+  "adapter_weights_commit": "4f864de1404be204f3c7854b7ba348d84b5c47db",
+  "data_card_100row_audit": {
+    "seed": 42,
+    "total_sampled": 100,
+    "splits_sampled": [
+      "mix_unseen_w2a_v3_bal",
+      "mix_unseen_w2a",
+      "mix_A",
+      "mix_B"
+    ],
+    "forbidden_hits": 0,
+    "schema_errors": 0,
+    "ground_truth_leak_hits": 0,
+    "mapped_to_dataset_card": "100/100"
+  }
+}

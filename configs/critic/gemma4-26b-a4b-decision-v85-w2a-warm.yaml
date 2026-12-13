@@ -1,0 +1,64 @@
+# Experiment W2a (Modal 1x B200): Warm-Start Continuation on decision-v8.5-f8 from W1 Winner (w1_svd_1012)
+# Continues our verified frozen-val champion w1_svd_1012 (+1.54pp pooled / +1.67pp 7-domain macro on val_stop1024)
+# on decision-v8.5-f8 (61,473 leak-free train rows: 36x desktop via osworld-verified, 2.54x pybot via pybot-v2,
+# +1,146 muse-code-* SWE, 10,148 White Circle-matched rows). Conservative cosine lr=2.0e-5 for 900 steps (~$8.50).
+model_name_or_path: google/gemma-4-26B-A4B-it
+init_adapter: /mnt/halo/adapters/v8_best/w1_svd_1012
+train_dataset: /mnt/halo/data/decision-v8.5-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v8.5-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v8.5-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-26b-a4b-decision-v85-w2a-warm
+
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+attn_implementation: sdpa_decision_prefix
+experts_implementation: grouped_mm
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 155.0
+ckpt_global_above: 15360
+bf16: true
+
+max_prefix_tokens: 6144
+max_length: 8192
+pack_max_tokens: 16384
+
+gradient_accumulation_steps: 16
+max_steps: 900
+num_train_epochs: 1.0
+learning_rate: 2.0e-5
+weight_decay: 0.01
+warmup_steps: 45
+
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.05
+outcome_brier_weight: 0.5
+outcome_rank_weight: 0.12
+outcome_rank_pooled_weight: 0.05
+option_z_loss_weight: 0.0008
+source_temp: 0.55
+source_max_repeat: 2.5
+
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+max_eval_rows: 512
+eval_seed: 819
+eval_at_step_zero: false
+eval_steps: 150
+save_steps: 150
+save_total_limit: 8
+save_optimizer: true
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2034

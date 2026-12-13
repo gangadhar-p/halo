@@ -1,0 +1,72 @@
+# Experiment R10 (Local 1x A6000 Lab — Wave 5 GPU 1): Branch-A Pure GRPO/DAPO at `10k` Context (for 2-Branch RL Soup)
+# Exact 10k-context partner branch to R9 (`consistency_weight: 0.0`, seed 2027) so we can causally verify
+# Lever L4b: QR-SVD `r=64` 2-branch RL weight souping (`Branch A` R1 GRPO/DAPO + `Branch B` R4b GRPO+Consistency)
+# on balanced Stage-2 + `10k` context before running E9 on Dense 31B!
+model_name_or_path: google/gemma-4-E4B-it
+init_adapter: ./work/checkpoints/gemma4-e4b-base-v6-r64-ckpt1200
+ref_adapter: ./work/checkpoints/gemma4-e4b-base-v6-r64-ckpt1200
+train_dataset: ./work/data/decision-v11-s2-hbal-soft-f8/train.jsonl
+eval_dataset: ./work/data/decision-v11-s2-hbal-soft-f8/validation.jsonl
+priors_path: ./work/data/decision-v11-s2-hbal-soft-f8/priors.json
+output_dir: ./work/checkpoints/gemma4-e4b-r10-hbal-10k-r1grpo
+
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+attn_implementation: sdpa_decision_prefix
+host_embed: true
+head32: true
+tensor_kv_shared_slice: true
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 38.0
+bf16: true
+
+# Lever L1: widen context 6k -> 10k tokens
+max_prefix_tokens: 8192
+max_length: 10240
+pack_max_tokens: 10240
+
+gradient_accumulation_steps: 16
+max_steps: 150
+num_train_epochs: 1.0
+learning_rate: 1.5e-5
+weight_decay: 0.01
+warmup_steps: 20
+
+# Lever L3 + Lever L4 Branch-A (pure GRPO/DAPO + strong Ref-KL, no consistency term)
+outcome_soft_target_alpha: 0.30
+outcome_weight_scale: 3.0
+outcome_label_smoothing: 0.0
+outcome_ce_weight: 0.45
+outcome_brier_weight: 0.45
+option_z_loss_weight: 0.005
+outcome_rank_weight: 0.20
+outcome_rank_pooled_weight: 0.10
+outcome_rank_bank_size: 128
+outcome_grpo_weight: 1.80
+outcome_grpo_clip_low: 0.20
+outcome_grpo_clip_high: 0.28
+outcome_grpo_fp_penalty: 1.20
+consistency_weight: 0.0
+ref_kl_weight: 0.10
+
+require_outcome: true
+source_temp: 0.58
+source_max_repeat: 6.0
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+max_eval_rows: 512
+eval_seed: 819
+eval_at_step_zero: false
+eval_steps: 75
+save_steps: 75
+save_total_limit: 4
+logging_steps: 1
+dataloader_num_workers: 2
+seed: 2027

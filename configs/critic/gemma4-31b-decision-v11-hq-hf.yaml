@@ -1,0 +1,80 @@
+# Experiment E8 Stage-2 (HF Jobs 2x/4x H200 DDP): Naturally Class-Balanced HQ Tail + Lever L1 (10k Ctx) + Lever L3 (4-Teacher Soft Targets) + Lever L4 (R4b Behavioral RL)
+# Warm-started from best Stage-1 `gemma4-31b-decision-v11-all` checkpoint (or QR-SVD soup); trains on
+# `decision-v11-s2-bal-soft-f8` (67,756 pure real-outcome rows: 55% agree2 / 25% agree / 20% hard disagree,
+# strictly preserving natural class balance across all 7 domains so zero agree2-only skew!) + 4-teacher clamped
+# soft targets (`outcome_soft_target_alpha=0.30`, proven +1.03pp AUROC / -0.0181 Brier in E4B lab!) + proven R4b RL!
+model_name_or_path: google/gemma-4-31B-it
+init_adapter: /mnt/halo/checkpoints/gemma4-31b-decision-v11-all/checkpoint-1200
+ref_adapter: /mnt/halo/checkpoints/gemma4-31b-decision-v11-all/checkpoint-1200
+train_dataset: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-31b-decision-v11-s2-rl
+
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+attn_implementation: sdpa_decision_prefix
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+fp8_frozen_base: false
+compile_mlp: false
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 112.0
+ckpt_global_above: 3072
+bf16: true
+
+# Widen context 6k -> 10k in Stage-2 annealing tail (E6 proved 96% speed parity on 31B!)
+max_prefix_tokens: 8192
+max_length: 10240
+pack_max_tokens: 10240
+
+# 4x H200 DDP: GA=4/rank * 4 ranks = 16 traces/step; 300 steps = 4,800 pure-HQ consensus traces (~1.1h, ~$22)
+gradient_accumulation_steps: 4
+max_steps: 300
+num_train_epochs: 1.0
+learning_rate: 1.5e-5
+weight_decay: 0.01
+warmup_steps: 20
+
+# Proven Lever L3 (clamped 4-teacher soft targets) + Lever L4 (R4b Behavioral RL — swept matched SFT R3 4-for-4!)
+outcome_soft_target_alpha: 0.30
+outcome_weight_scale: 3.0
+outcome_label_smoothing: 0.0
+outcome_ce_weight: 0.45
+outcome_brier_weight: 0.45
+option_z_loss_weight: 0.002
+outcome_rank_weight: 0.20
+outcome_rank_pooled_weight: 0.10
+outcome_rank_bank_size: 128
+outcome_grpo_weight: 1.80
+outcome_grpo_clip_low: 0.20
+outcome_grpo_clip_high: 0.28
+outcome_grpo_fp_penalty: 1.20
+consistency_weight: 0.35
+ref_kl_weight: 0.10
+
+require_outcome: true
+source_temp: 0.58
+source_max_repeat: 6.0
+hinge_mass_alpha: 0.20
+hinge_mass_floor: 0.01
+use_priors: true
+
+max_eval_rows: 1024
+eval_seed: 819
+eval_at_step_zero: true
+eval_steps: 50
+save_steps: 50
+save_total_limit: 6
+save_optimizer: false
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2026

@@ -1,0 +1,69 @@
+# Experiment M6: Fresh Gemma 4 26B-A4B MoE Full-Taxonomy Decision Model on v8 (Modal 1x B200)
+# Error-analysis-driven hill-climb over locked champion m3ext_soup_91112:
+#   1. decision-v8-f8 train pack: 3-teacher factory fusion (muse-ember-1.1-v2 > inkling-2-mini-v2 > bonsai-27b-v2)
+#      + verified White Circle enrichment + ~5.8x desktop / ~3.9x browser / ~2.3x safety / ~29x Factory ptb /
+#      ~10x multiswebench / +4.3k muse-code-* + natural clipped priors [0.25, 0.75] (curing ptb -20pp
+#      under-confidence & swe/terminal FP excess) + ALL hard-disagree rows kept + noisy v1.2 swe-s01..04 dropped
+#      + strict 4-way zero-leakage against frozen val/test/fresh_s3.
+#   2. Upgraded pairwise AUC objective: within-source outcome_rank_weight=0.12 + cross-source
+#      outcome_rank_pooled_weight=0.05 + outcome_brier_weight=0.5 + option_z_loss_weight=0.0008 (stock vLLM parity).
+#   3. Fresh basin (seed=2032) ready for exact QR-SVD r=64 cross-basin souping (`soup_lora.py --svd-rank 64`).
+model_name_or_path: google/gemma-4-26B-A4B-it
+train_dataset: /mnt/halo/data/decision-v8-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v8-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v8-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-26b-a4b-decision-v8-m6-fresh
+
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+attn_implementation: sdpa_decision_prefix
+experts_implementation: grouped_mm
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 155.0
+ckpt_global_above: 15360
+bf16: true
+
+max_prefix_tokens: 6144
+max_length: 8192
+pack_max_tokens: 16384
+
+gradient_accumulation_steps: 16
+max_steps: 2400
+num_train_epochs: 1.0
+learning_rate: 8.0e-5
+weight_decay: 0.01
+warmup_steps: 40
+
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.05
+outcome_brier_weight: 0.5
+outcome_rank_weight: 0.12
+outcome_rank_pooled_weight: 0.05
+option_z_loss_weight: 0.0008
+source_temp: 0.50
+source_max_repeat: 3.0
+
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+max_eval_rows: 512
+eval_seed: 819
+eval_at_step_zero: false
+eval_steps: 200
+save_steps: 200
+save_total_limit: 12
+save_optimizer: true
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2032

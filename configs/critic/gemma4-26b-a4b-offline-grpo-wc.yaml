@@ -1,0 +1,59 @@
+# Native Halo Offline GRPO recipe for Gemma 4 26B-A4B LoRA on White Circle + Verifier scored agent critic pairs.
+# Runs 100% unmodified upstream Halo (zero host mounts):
+#   1. python3 scripts/critic/build_decision_offline_grpo.py \
+#        hf://gangadhar-payyavula/trace-critic-data/train/mix_RL.jsonl \
+#        --out /tmp/offline_grpo_pairs --max-traces 72
+#   2. halo run score-offline-grpo configs/critic/whitecircle-offline-grpo-reward.yaml \
+#        --input /tmp/offline_grpo_pairs/train.jsonl --output /tmp/offline_grpo_wc_scored.jsonl --answer_field answer
+#   3. halo launch grpo/offline configs/critic/gemma4-26b-a4b-offline-grpo-wc.yaml
+
+model_name_or_path: google/gemma-4-26B-A4B-it
+attn_implementation: sdpa
+moe_balancing: none
+
+expert_parallel_size: 1
+
+dataset:
+  - /tmp/offline_grpo_wc_scored.jsonl
+test_size: 0.1
+
+loss_type: dapo
+advantage_method: quantile_norm
+kl_beta: 0.02
+initial_min_log_prob: -0.5
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+max_steps: 10
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 2
+
+max_prompt_length: 2048
+max_completion_length: 64
+
+output_dir: /tmp/offline-grpo-gemma4-26b-a4b-wc
+save_strategy: "no"
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: []
+
+num_eval_examples: 2
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj

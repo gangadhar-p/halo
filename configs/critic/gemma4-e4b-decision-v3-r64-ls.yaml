@@ -1,0 +1,62 @@
+# Decision Model v3 Full-Taxonomy Decision Model — Experiment D: r=64 + Outcome Label Smoothing (0.06) + 1200 Steps (GPU 1)
+# Controlled upgrade over Experiment C (gemma4-e4b-decision-v3-agree-f8: 0.7292 macro / 0.2191 Brier @ 300;
+# 0.9490 leaf / 0.9058 leaf macro / 80.54% acc @ 400, where outcome_ce over-sharpened 0.6264 -> 0.7244):
+#   1. outcome_label_smoothing: 0.06 on tier=='outcome' ONLY (caps optimal outcome logit cleanly at +/-3.48
+#      while keeping all 175 leaves / 32 groups / 32 choices / 3 core heads at 0.0 smoothing).
+#   2. lora_r: 64, lora_alpha: 128 (2x standard vLLM-servable LoRA capacity, plain stock Gemma 4, NO GMM tree).
+#   3. Slightly gentler LR (8.0e-5) + 1,200 steps (~30% of epoch = 19,200 traces) + outcome_weight_scale: 2.5
+#      + source_temp: 0.60 (max_repeat: 3.5) + seed: 1337 for soup diversity.
+model_name_or_path: google/gemma-4-E4B-it
+train_dataset: ./work/data/decision-v3-agree-f8/train.jsonl
+eval_dataset: ./work/data/decision-v3-agree-f8/validation.jsonl
+priors_path: ./work/data/decision-v3-agree-f8/priors.json
+output_dir: ./work/checkpoints/gemma4-e4b-decision-v3-r64-ls
+
+# Plain stock causal Gemma 4 + standard vLLM-servable LoRA (NO GMM tree architecture)
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+# 3.7x per-GPU speed & stability stack
+attn_implementation: sdpa_decision_prefix
+host_embed: true
+head32: true
+tensor_kv_shared_slice: true
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+bf16: true
+
+# F4 fixed prefix budget (identical across train, eval, and stock vLLM Automatic Prefix Caching)
+max_prefix_tokens: 6144
+max_length: 8192
+
+# 1-GPU training schedule: eff_batch = 16 trees (~320 decision models/step), 1200 steps = 19,200 traces (~380k decisions)
+gradient_accumulation_steps: 16
+max_steps: 1200
+num_train_epochs: 1.0
+learning_rate: 8.0e-5
+weight_decay: 0.01
+warmup_steps: 40
+
+# Experiment D targeted calibration & multi-domain balance
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.06
+source_temp: 0.60
+source_max_repeat: 3.5
+
+# Q2/Q4 hinge option-mass penalty (protects general_check!) + F6 priors
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+# Stratified 512-trace eval across ALL 7 domains; selects best checkpoint by macro per-source outcome AUROC
+max_eval_rows: 512
+eval_at_step_zero: false
+eval_steps: 100
+save_steps: 100
+save_total_limit: 8
+logging_steps: 1
+dataloader_num_workers: 2
+seed: 1337

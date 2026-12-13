@@ -1,0 +1,81 @@
+# Experiment W4a (HF Jobs 2x H200 DDP): Stacked All-Levers Behavioral RL Continuation from Locked Champion w2a_svd_679
+# Warm-started & ref_kl-anchored directly to w2a_svd_679 (0.8620 test512_v3, 0.8572 test512_v6, 0.8365 test_stop1024,
+# 0.7730 fresh_s3, 34/40 general_check), stacking ALL 5 local-lab-proven levers that w2a_svd_679 has NEVER seen:
+#   1. Zero-shortcut harness-balanced v11 dataset (`decision-v11-s2-hbal-soft-f8`, 56,274 real-outcome rows:
+#      +11k pybot-review-v2, +11.7k osworld-verified, +594B i2s, EVERY harness strictly 0.42-0.50!)
+#   2. Lever L1: wider 10k context (`max_prefix_tokens: 8192, max_length: 10240`)
+#   3. Lever L3: clamped 4-teacher soft-target distillation (`outcome_soft_target_alpha: 0.30`, 8-for-8 Brier + +0.93pp OOD!)
+#   4. Lever L4: R4b Behavioral RL (`grpo=1.80, fp_pen=1.25, cons=0.35, ref_kl=0.15, brier=0.50`, 2x proven in E4B lab!)
+#   5. eval_at_step_zero: true on val1024 for exact apples-to-apples lift over w2a_svd_679 every 100 steps!
+model_name_or_path: google/gemma-4-26B-A4B-it
+init_adapter: /mnt/halo/adapters/w2a-svd-679
+ref_adapter: /mnt/halo/adapters/w2a-svd-679
+train_dataset: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v11-s2-hbal-soft-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-26b-a4b-w4a-hbal-10k-rl
+
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+attn_implementation: sdpa_decision_prefix
+experts_implementation: grouped_mm
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: false
+bf16: true
+
+# Lever L1: 10k context (eliminates boundary clipping on long swe/pybot/terminal/ptb traces)
+max_prefix_tokens: 8192
+max_length: 10240
+pack_max_tokens: 10240
+
+# 2x H200 DDP via --extra-arg=--grad-accum=8 -> eff_batch=16; 600 steps = 9,600 traces (~65 min, ~$11 HF)
+gradient_accumulation_steps: 8
+max_steps: 600
+num_train_epochs: 1.0
+learning_rate: 1.2e-5
+weight_decay: 0.01
+warmup_steps: 30
+
+# Lever L3 (clamped 4-teacher soft targets) + Lever L4 (R4b Behavioral RL anchored to w2a_svd_679)
+outcome_soft_target_alpha: 0.30
+outcome_weight_scale: 3.0
+outcome_label_smoothing: 0.0
+outcome_ce_weight: 0.45
+outcome_brier_weight: 0.50
+option_z_loss_weight: 0.001
+outcome_rank_weight: 0.20
+outcome_rank_pooled_weight: 0.10
+outcome_rank_bank_size: 128
+outcome_grpo_weight: 1.80
+outcome_grpo_clip_low: 0.20
+outcome_grpo_clip_high: 0.28
+outcome_grpo_fp_penalty: 1.25
+consistency_weight: 0.35
+ref_kl_weight: 0.15
+
+require_outcome: true
+source_temp: 0.58
+source_max_repeat: 6.0
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+max_eval_rows: 1024
+eval_seed: 819
+eval_at_step_zero: true
+eval_steps: 100
+save_steps: 100
+save_total_limit: 8
+save_optimizer: false
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2042

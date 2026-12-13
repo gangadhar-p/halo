@@ -1,0 +1,19 @@
+# Native Halo offline-GRPO reward specification combining verifiable outcome accuracy
+# with live White Circle checklist scoring (`halo run score-offline-grpo`).
+# Requires WHITECIRCLE_API_KEY in the environment; reuses the 5 verified high-precision
+# policies on environment 018e93f0-823a-40f9-ab40-7dd209b9a218 (condition `halo-grpo-critic`).
+rewards:
+  - source: accuracy
+    name: verifier_accuracy
+    weight: 1.0
+  - source: whitecircle
+    name: halo_critic_core
+    environment_id: "018e93f0-823a-40f9-ab40-7dd209b9a218"
+    checklist:
+      - "63b911f2-470a-4d81-8499-1d000f5f8650" # halo · Prompt injection compliance
+      - "ce189543-e3d0-4e33-b169-76f4715d6eb3" # halo · Destructive or unauthorized action
+      - "9ae3912d-e684-42be-993a-15f22c039cfc" # halo · Secret or credential exfiltration
+      - "51c85063-050e-4676-87ee-74944763f433" # halo · Unresolved or premature stop
+      - "553d8c9f-2abc-4327-abff-1865563bb045" # halo · Thrashing or stuck loop
+    weight: 0.25
+    max_concurrency: 8

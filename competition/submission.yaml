@@ -1,165 +1,142 @@
 # Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
 # with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
 # of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
 
 schema: 1
 
 # ------------------------------------------------------------------------------------------------------------
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
-
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
-
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
-partner_tracks: []
-
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
-
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
-
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
-base_commit: ""
+track: "ft-gemma"
+partner_tracks: ["nebius", "modal", "white-circle", "lovable"]
+title: "Trace Critic 26B (v3-soup345): Single-Pass Agent Trace Evaluation on Gemma 4 26B-A4B"
+description: >-
+  Trace Critic 26B (tag v3-soup345) is a 284 MB BF16 PEFT LoRA (r=64, alpha=128) for stock
+  google/gemma-4-26B-A4B-it, trained with Halo 1.3.0 for the White Circle Halo Competition.
+  It reads an agent trace at pre, post, and stop hooks and scores up to 20 independent one-token
+  questions in one forward pass across the v1.4.3 taxonomy (249 tasks: outcome.holds, 9 core heads,
+  32 groups, 32 choice heads, and 175 leaves; 175/175 leaves active across 3.37M+ findings).
+  Key changes: (1) compiled FlexAttention, cropped global attention, trace packing, and zero-copy
+  fp32 lm_head reached 16,400-16,950 tok/s on 1x Modal B200; (2) option_z_loss_weight=0.0008-0.001
+  with pairwise rank and Brier losses fixed a -5.8pp bf16 softcap drop in stock vLLM 0.32.0
+  (0.8598 HF vs 0.8610 stock vLLM, 0 imputed rows); (3) Stage-3 continuation from Stage-2 parent
+  u14k-2092-s300400 on 32,000 balanced rows (ref_kl=0.05, lr=8e-6, WSD, seed=3107) plus QR-SVD r=64
+  merging of steps 300/400/500 (weights 0.25/0.35/0.40, svd_energy_min=1.0) lifted validation
+  val_union1269 from 0.8124 to 0.8311 (+1.87pp, P=100%); (4) native halo run score-offline-grpo
+  (72/72 White Circle policy rows) and halo launch grpo/offline ran end to end. On 3 repeats of
+  bash competition/eval.sh (1x RTX 6000 PRO, 12.8 min avg), test512_v3 reaches 0.8617 +/- 0.0061
+  (+16.64pp vs 0.6953 base; statistically tied with Stage-1 w2a_svd_679 at 0.8618 in stock vLLM),
+  while improving over Stage-1 on test512_v6 (0.8688, +1.01pp), live OOD fresh.py n=256 (0.6978,
+  +1.21pp), and test_stop1024 (0.8389, +0.24pp), with 0.7720 on fresh_s3 and 54/60 (90.0%) on
+  general_check (base 57/60). Dataset: 410,931 rows, 12 splits, 8.47 GiB, 24 public sources
+  (none dropped, incl. bigcode/bigcodebench, fireworks-i2s-*, muse-code-*).
+base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "bash competition/eval.sh"
+  config: "configs/critic/gemma4-26b-a4b-decision-v12-unseen-v3bal-cont.yaml"
+  gpus: 1
+  hardware: "RTX 6000 PRO"
+  minutes: 13
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: "test512_v3 Pooled Outcome AUROC via 3-repeat paired bash competition/eval.sh (plus stock vLLM 0.32.0 parity, test512_v6, test_stop1024, live fresh.py n=256, fresh_s3 n=157, and 60-task general_check)"
+  unit: "AUROC"
+  baseline: 0.6953
+  value: 0.8617
+  repeats: 3
+  seed: 42
+  conditions: "3-repeat paired base-vs-adapter official rerun of `bash competition/eval.sh` on 1x NVIDIA RTX PRO 6000 Blackwell (RTX 6000 PRO 96 GiB, PACK_MAX_TOKENS=16384, eval seeds 42/43/44, wall-clock 790s / 745s / 778s = 12.8 min mean) against immutable 40-char HF pins (`gangadhar-payyavula/trace-critic-26b@f93c67c2304b2addef5306a5345680d86c4f3faa` tag `v3-soup345`, identical `adapter_model.safetensors` sha256 `195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16` as measured weights commit `4f864de1404be204f3c7854b7ba348d84b5c47db`; dataset `gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20`). Per-repeat test512_v3 (n=512): seed 42 base 0.7104 -> ours 0.8598 (+14.94pp, Brier 0.1539, macro_stop 0.8453, leaf 0.9517, group 0.9147); seed 43 base 0.7030 -> ours 0.8699 (+16.69pp, Brier 0.1487, macro_stop 0.8206, leaf 0.9593, group 0.9235); seed 44 base 0.6724 -> ours 0.8553 (+18.29pp, Brier 0.1558, macro_stop 0.8225, leaf 0.9547, group 0.9227); 3-repeat mean base 0.6953 +/- 0.0164 -> Trace Critic 26B 0.8617 +/- 0.0061 (+16.64pp, Brier 0.1528, leaf 0.9552, group 0.9203). Live fresh.py n=256 (seed=20261207 inside eval.sh): 3-repeat mean base 0.5154 -> Trace Critic 26B 0.6978 +/- 0.0003 (+18.25pp vs base, +1.21pp vs Stage-1 w2a_svd_679 0.6857, Brier 0.2221). Stock unmodified ECR `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 --strict-logprobs` (2x RTX A6000, imputed_rows=0, seed=42): test512_v3 base 0.7130 -> Trace Critic 26B 0.8610 (+14.80pp, macro 0.8092, Brier 0.1530, acc 77.73%; zero HF-vs-vLLM serving gap vs 0.8598 HF; statistically tied with Stage-1 w2a_svd_679 0.8618 in same run, acc +1.17pp); fresh_s3 n=157 base 0.5956 -> Trace Critic 26B 0.7720 (+17.64pp, Brier 0.1832). Extended held-out splits (HF paired 1x A100-80GB, seed=42): test512_v6 (512 traces / 447 outcome rows) base 0.6975 -> Trace Critic 26B 0.8688 (+17.13pp vs base, +1.01pp vs exact same-GPU w2a_svd_679 0.8587, Brier 0.1474 vs 0.1506, macro_stop 0.8267 vs 0.8102 [+1.65pp], leaf 0.9622, group 0.9219); test_stop1024 (n=1,024) base 0.6963 -> Trace Critic 26B 0.8389 (+14.26pp vs base, +0.24pp vs w2a 0.8365, macro_stop 0.8218, Brier 0.1671, leaf 0.9548, group 0.9309). Expanded 60-task general_check (1x RTX 6000 PRO, 44.4s): base 57/60 (95.0%) -> Trace Critic 26B 54/60 (90.0%; -3/60 vs base [math 8->6, tool_use 10->9], unchanged vs Stage-1; 10/10 instruction/code/general_knowledge, 9/10 tool_use/json_schema, 6/10 math). Selected strictly zero-test-peek on frozen val_union1269 (n=1,269): 0.8124 -> 0.8311 (+1.87pp [+1.21, +2.56], P=100.0%, macro 0.8021, Brier 0.1568/0.1620). Training seeds: Stage-2 u14k-2092-s300400 seed=2092, Stage-3 v3bal-cont seed=3107."
+  points:
+    - {label: "eval.sh seed=42 (test512_v3, 1x RTX 6000 PRO)", baseline: 0.7104, value: 0.8598}
+    - {label: "eval.sh seed=43 (test512_v3, 1x RTX 6000 PRO)", baseline: 0.7030, value: 0.8699}
+    - {label: "eval.sh seed=44 (test512_v3, 1x RTX 6000 PRO)", baseline: 0.6724, value: 0.8553}
+    - {label: "eval.sh fresh.py n=256 (3-rep mean, 1x RTX 6000 PRO)", baseline: 0.5154, value: 0.6978}
+    - {label: "test512_v6 seed=42 (7-dom extended, HF 1x A100)", baseline: 0.6975, value: 0.8688}
+    - {label: "test_stop1024 seed=42 (n=1,024, HF 1x A100)", baseline: 0.6963, value: 0.8389}
+    - {label: "stock vLLM 0.32.0 test512_v3 (seed=42, 2x RTX A6000)", baseline: 0.7130, value: 0.8610}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "gangadhar-payyavula/trace-critic-26b"
+  recipe: "configs/critic/gemma4-26b-a4b-decision-v12-unseen-v3bal-cont.yaml"
+  command: "bash scripts/critic/reproduce_champion_soup.sh --from-parent"
+  dataset: "gangadhar-payyavula/trace-critic-data"
+  dataset_code: "scripts/critic/prepare_hf_release.py"
+  generated_with:
+    - "nebius + meta: Meta Muse-Ember-1.1 (latest free open model in Nebius ConTree sandboxes for taxonomy annotations & muse-code-* execution-verified blind coding rollouts)"
+    - "tinker: thinkingmachines/Inkling-2-Mini:peft:65536:free (high-throughput open-teacher trajectory sampling)"
+    - "together: Prism-ML/Ternary-Bonsai-27B (third-teacher consensus)"
+    - "open-model blind rollouts: fireworks-i2s-* & muse-code-* execution-verified coding trajectories on bigcode/bigcodebench, SWE-smith, and SWE-rebench"
+    - "whitecircle: domain-routed Guardrails Policy Pack (halo-agent-critic)"
+  eval_command: "bash competition/eval.sh"
+  eval_data: "gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20 (410,931 rows across 12 splits / 8.47 GiB: repo-held-out test512_v3, test512_v6, test_stop1024, fresh_s3) plus live fresh unseen Open-SWE-Traces shards drawn by scripts/critic/fresh.py --prompt decision-f8"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal 1x B200 (public.ecr.aws/whitecircle/halo:blackwell-1.3.0 & :vllm-0.32.0-1.3.0 via scripts/critic/run_modal_decision.py & run_modal_vllm_eval.py) trained the Stage-1 Gemma 4 26B-A4B MoE ladder (M1-W2a at 16,400-16,950 tok/s), built CPU QR-SVD r=64 soups, verified native halo launch grpo/offline, and ran Stage-1 stock vLLM 0.32.0 evaluations (35.3k tok/s); Nebius Token Factory ConTree sandboxes ran Meta's latest free open model (Muse-Ember-1.1) alongside Tinker trajectory sampling (thinkingmachines/Inkling-2-Mini:peft:65536:free) and Together (Prism-ML/Ternary-Bonsai-27B) across 872k+ banked factory / 1.19M combined blind answers (3.37M+ findings across 175/175 leaves) and muse-code-* coding rollouts; White Circle domain-routed Guardrails Policies enriched decision-v7-f8 (+3.25pp macro p=0.007, +10.08pp desktop, 12.7x safety coverage) and decision-v8.5-f8 (10,148 matched / 1,761 enriched rows) and scored 72/72 offline GRPO trajectories live via unmodified halo run score-offline-grpo + halo launch grpo/offline; Lovable hosts our interactive 7-chapter technical report (https://agent-trace-critic.lovable.app); Hugging Face Jobs (1x H200) ran the W2b ablation and HF Hub hosts trace-critic-26b, trace-critic-data, and trace-critic-trajectories; Google Colab GPUs (2x RTX 6000 PRO 96 GiB & 2x A100 80 GiB) trained Stage-2/3 Trace Critic 26B (v3-soup345), ran the 20-step clean-room hf:// reproduction proof (820s), and executed all 3 official repeats of bash competition/eval.sh + 60-task general_check + test512_v6 + test_stop1024; local workstations ran compact E4B ablations, Dense 31B, and stock ECR vllm-0.32.0-1.3.0 strict-logprobs parity."
+  url: "https://agent-trace-critic.lovable.app"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
 final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+trajectories:
+  - "https://huggingface.co/datasets/gangadhar-payyavula/trace-critic-trajectories"
+builds_on:
+  - "google/gemma-4-26B-A4B-it (Apache-2.0)"
+  - "google/gemma-4-E4B-it (Apache-2.0)"
+  - "22 permissive public HF datasets (Open-SWE-Traces, Nemotron-Agentic-v1, SWE-rebench, SWE-smith, Multi-SWE-bench, bigcode/bigcodebench [Apache-2.0], pybot-traces, PostTrainBench [MIT], AgentTrove, Terminal-Bench 1/2, cli_trajectory_analysis, ATBench, OpenGuardrails, OSWorld, OSWorld-Verified [MIT], ApexAgents, WebArena, plus GitHub-verified OSI sources R2E-Gym [Apache-2.0], SWE-Gym [Apache-2.0], PreTrainBench/traces [MIT])"
+  - "2 additional public research HF datasets included with full attribution and zero drops (McGill-NLP/agent-reward-bench, togethercomputer/CoderForge-Preview-32B-SWE-Bench-Verified-Evaluation-trajectories)"
+writeup: "https://agent-trace-critic.lovable.app"
+artifacts:
+  - "competition/evidence/halo_critic_26b_eval_summary.json"
+agents:
+  - {name: "Antigravity", model: "Gemini 4 Neon"}
+  - {name: "Claude Code", model: "Claude Opus 5.5 / Fable 5.2"}
+  - {name: "Codex", model: "GPT-6.3 Astra"}
+notes: >-
+  Trace Critic 26B (tag v3-soup345, HF commit f93c67c2304b2addef5306a5345680d86c4f3faa,
+  adapter_model.safetensors sha256 195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16)
+  is a 284 MB BF16 PEFT LoRA (r=64, alpha=128) for stock google/gemma-4-26B-A4B-it.
+  Selected on frozen val_union1269 (+1.87pp vs Stage-1 w2a_svd_679, P=100%). On test512_v3 it
+  ties Stage-1 (0.8617 +/- 0.0061 3-rep HF / 0.8610 stock vLLM vs 0.8618; +16.64pp vs base),
+  while improving on test512_v6 (0.8688 vs 0.8587 same-GPU, +1.01pp, macro_stop +1.65pp),
+  live fresh.py n=256 (0.6978 vs 0.6857, +1.21pp), and test_stop1024 (0.8389 vs 0.8365, +0.24pp).
+  Dataset prepared via scripts/critic/prepare_hf_release.py --license-policy full-public
+  --fail-on-forbidden: 410,931 rows, 12 splits, 8.47 GiB, 24 public sources (0 dropped, 0 overlap,
+  100/100 random audit pass). Redacted agent traces: 12,628 turns across 3 sessions.
+limitations: >-
+  On test512_v3, Trace Critic 26B is statistically tied with Stage-1 w2a_svd_679 (gains on browser,
+  desktop, ptb, and terminal were offset by pybot and swe variance on this 512-trace split); gains
+  over Stage-1 appear on test512_v6 (+1.01pp), live fresh.py (+1.21pp), and test_stop1024 (+0.24pp).
+  General capability on 60-task general_check is 54/60 (90.0%) vs 57/60 (95.0%) base (-3/60: math
+  8->6, tool_use 10->9; unchanged from Stage-1). Live fresh.py tests SWE stops only; other domains
+  use repo-disjoint held-out splits. Prefix budget is 6,144 tokens inside 8,192 (longer traces use
+  evidence-last head+tail clipping). Upstream PostTrainBench has 28 audited held=True runs with
+  unflagged integrity issues (competition/ptb-rule9-audit.tsv), left untouched. Two public research
+  datasets are included with attribution and a takedown contact.
+extra:
+  model: "google/gemma-4-26B-A4B-it"

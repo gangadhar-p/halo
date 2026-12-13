@@ -1,0 +1,65 @@
+# Experiment M2: Gemma 4 26B-A4B MoE Full-Taxonomy Decision Model Critic (Modal 1x B200 180 GiB)
+# Halo's OFFICIAL ft-gemma MoE reference checkpoint: google/gemma-4-26B-A4B-it (30 layers, 128 experts / 4B active, W=1024)
+# + standard vLLM-servable BF16 LoRA (r=64, alpha=128) on language-model attention + dense MLP — ZERO GMM code!
+# Fast, cheap MoE counterpart to Exp M1 (31B dense) on the exact same ft-gemma track & clean decision-v6-f8 split.
+model_name_or_path: google/gemma-4-26B-A4B-it
+train_dataset: /mnt/halo/data/decision-v6-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v6-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v6-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-26b-a4b-decision-v6-brier
+
+# Standard vLLM-servable LoRA across all 30 language-model attention + dense MLP layers (routed experts stay frozen)
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+# Shared-prefix compiled 2-interval FlexAttention (25 sliding layers W=1024) + per-group matmul global (5 layers d=512)
+attn_implementation: sdpa_decision_prefix
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 155.0
+ckpt_global_above: 15360
+bf16: true
+
+# F4 fixed prefix budget + FFD multi-trace bin-packing (measured 17,134 tok/s, 5.07 s/step, ckpt_k=0, 169.7 GiB on 1x B200!)
+max_prefix_tokens: 6144
+max_length: 8192
+pack_max_tokens: 16384
+
+# 1x B200 schedule: eff_batch = 16 traces, 1,000 steps = 16,000 traces (~310k decision models)
+gradient_accumulation_steps: 16
+max_steps: 1000
+num_train_epochs: 1.0
+learning_rate: 8.0e-5
+weight_decay: 0.01
+warmup_steps: 30
+
+# Proven Exp D + direct Brier calibration + clean balanced minority-domain sampling
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.06
+outcome_brier_weight: 0.3
+source_temp: 0.60
+source_max_repeat: 4.0
+
+# Q2/Q4 hinge option-mass penalty (preserves general capabilities) + F6 priors
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+# Stratified 512-trace eval across ALL domains every 100 steps + atomic preemption-safe resume checkpoints
+max_eval_rows: 512
+eval_at_step_zero: false
+eval_steps: 100
+save_steps: 100
+save_total_limit: 8
+save_optimizer: true
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2026

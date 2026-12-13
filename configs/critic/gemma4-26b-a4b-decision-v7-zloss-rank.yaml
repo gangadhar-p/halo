@@ -1,0 +1,76 @@
+# Experiment M3: Gemma 4 26B-A4B MoE Full-Taxonomy Decision Model v7 + Z-Loss + Pairwise Rank (Modal 1x B200)
+# Halo's OFFICIAL ft-gemma MoE reference checkpoint: google/gemma-4-26B-A4B-it (30 layers, 128 experts / 4B active, W=1024)
+# + standard vLLM-servable BF16 LoRA (r=64, alpha=128) on language-model attention + dense MLP — ZERO GMM code!
+# Upgrades over M2:
+#   1. decision-v7-f8 train pack: selective verified White Circle 3rd-teacher supervision on safety/browser/desktop/ptb
+#      (validation.jsonl & test.jsonl byte-identical to decision-v6-f8; zero eval overlap).
+#   2. Proven stock-vLLM-0.32.0 parity & calibration stack: option_z_loss_weight=0.0008 + outcome_rank_weight=0.05
+#      + outcome_brier_weight=0.5 (proven +6.05pp pooled / +3.51pp macro / -0.0023 Brier directly in stock vLLM 0.32.0,
+#      with zero FP32-vs-BF16 serving gap).
+#   3. B200 1.60x speed stack: causal-cropped ceil8 global attn + int32 mask + pack_max_tokens=16384 (17,134 tok/s,
+#      5.07 s/step -> ~2.2h / ~$14 for 1,600 steps on 1x B200).
+#   4. Diverse seed (2027 vs M2's 2026) ready for exact rank-concatenated PEFT LoRA soup (`soup_lora.py`).
+model_name_or_path: google/gemma-4-26B-A4B-it
+train_dataset: /mnt/halo/data/decision-v7-f8/train.jsonl
+eval_dataset: /mnt/halo/data/decision-v7-f8/validation.jsonl
+priors_path: /mnt/halo/data/decision-v7-f8/priors.json
+output_dir: /mnt/halo/checkpoints/gemma4-26b-a4b-decision-v7-zloss-rank
+
+# Standard vLLM-servable LoRA across all 30 language-model attention + dense MLP layers (routed experts stay frozen)
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
+
+# Shared-prefix compiled 2-interval FlexAttention (25 sliding layers W=1024) + causal-cropped ceil8 global (5 layers d=512)
+attn_implementation: sdpa_decision_prefix
+experts_implementation: grouped_mm
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: false
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+ckpt_budget_gib: 155.0
+ckpt_global_above: 15360
+bf16: true
+
+# F4 fixed prefix budget + FFD multi-trace bin-packing (measured 17,134 tok/s, 5.07 s/step, ckpt_k=0, 169.7 GiB on 1x B200)
+max_prefix_tokens: 6144
+max_length: 8192
+pack_max_tokens: 16384
+
+# 1x B200 schedule: eff_batch = 16 traces, 1,600 steps = 25,600 traces (~500k decision models, ~2.2h)
+gradient_accumulation_steps: 16
+max_steps: 1600
+num_train_epochs: 1.0
+learning_rate: 8.0e-5
+weight_decay: 0.01
+warmup_steps: 30
+
+# Proven serving-parity + ranking + Brier objective (verified directly in stock vLLM 0.32.0)
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.06
+outcome_brier_weight: 0.5
+outcome_rank_weight: 0.05
+option_z_loss_weight: 0.0008
+source_temp: 0.60
+source_max_repeat: 4.0
+
+# Q2/Q4 hinge option-mass penalty (preserves general capabilities) + F6 priors
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+# Stratified 512-trace eval across ALL domains every 100 steps + atomic preemption-safe resume checkpoints
+max_eval_rows: 512
+eval_at_step_zero: false
+eval_steps: 100
+save_steps: 100
+save_total_limit: 8
+save_optimizer: true
+resume: true
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2027

@@ -1,0 +1,66 @@
+# Experiment H: Gemma 4 E4B Full-Taxonomy Decision Model Critic — PLE LoRA + direct Brier + Clean decision-v6-f8
+# Plain stock causal google/gemma-4-E4B-it + standard vLLM-servable BF16 LoRA (r=64, alpha=128) — ZERO GMM code!
+# Combines ALL proven E4B breakthroughs with ZERO domctx prompt-mismatch / prior-memorization:
+#   1. Exp D champion capacity & calibration (`lora_r: 64`, `lora_alpha: 128`, `outcome_label_smoothing: 0.06`, `outcome_weight_scale: 2.5`),
+#   2. Strands v2 Gemma-4 E4B PLE LoRA targets (`per_layer_input_gate|per_layer_projection` across all 42 layers),
+#   3. direct Brier auxiliary loss (`outcome_brier_weight: 0.3`) on binary `outcome.holds`,
+#   4. Clean zero-overlap `decision-v6-f8` (ALL 257k+ non-priv Factory + swe-s01..s46, NO domctx, byte-aligned with test512/stop1024/fresh256),
+#   5. 1,600-step cosine schedule (`source_temp: 0.60`, `source_max_repeat: 4.0`) for stronger long-horizon convergence & checkpoint souping.
+model_name_or_path: google/gemma-4-E4B-it
+train_dataset: ./work/data/decision-v6-f8/train.jsonl
+eval_dataset: ./work/data/decision-v6-f8/validation.jsonl
+priors_path: ./work/data/decision-v6-f8/priors.json
+output_dir: ./work/checkpoints/gemma4-e4b-decision-v6-ple-brier
+
+# Standard vLLM-servable LoRA across attention, MLP, AND Gemma-4 per-layer-input gates/projections (42 layers)
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj)|per_layer_input_gate|per_layer_projection)"
+
+# 5x+ per-GPU speed & stability stack (fused Gemma 4 + multi-trace FFD packing + 2-interval Flex + KV-shared slice)
+attn_implementation: sdpa_decision_prefix
+use_fused_gemma4: true
+host_embed: true
+head32: true
+tensor_kv_shared_slice: true
+lora_bf16c: true
+gradient_checkpointing: true
+dynamic_ckpt_k: true
+bf16: true
+
+# F4 fixed prefix budget (byte-identical across train, eval, and stock vLLM Automatic Prefix Caching)
+# + FFD multi-trace bin-packing up to 8192 tokens (stays inside 48 GiB A6000 dynamic_ckpt_k ladder)
+max_prefix_tokens: 6144
+max_length: 8192
+pack_max_tokens: 8192
+
+# 1-GPU training schedule: eff_batch = 16 traces, 1,600 steps = 25,600 traces (~450k decision models, ~14h on 1x A6000)
+gradient_accumulation_steps: 16
+max_steps: 1600
+num_train_epochs: 1.0
+learning_rate: 8.0e-5
+weight_decay: 0.01
+warmup_steps: 40
+
+# Exp D calibration + direct Brier + clean minority-domain balancing (no small-domain prior memorization)
+outcome_weight_scale: 2.5
+outcome_label_smoothing: 0.06
+outcome_brier_weight: 0.3
+source_temp: 0.60
+source_max_repeat: 4.0
+
+# Q2/Q4 hinge option-mass penalty (protects general_check: 31/40 +0.0pp) + F6 priors
+hinge_mass_alpha: 0.15
+hinge_mass_floor: 0.01
+use_priors: true
+
+# Stratified 512-trace eval across ALL domains every 100 steps
+max_eval_rows: 512
+eval_at_step_zero: false
+eval_steps: 100
+save_steps: 100
+save_total_limit: 8
+logging_steps: 1
+dataloader_num_workers: 4
+seed: 2026

@@ -1,0 +1,2605 @@
+{
+ "about": "What the fold of a run's journal lines gives. The page's fold (the site kit, trajectory/review.ts) and the store's (store.py) are both held to these: the two files hold the same vectors.",
+ "vectors": [
+  {
+   "name": "nothing is said: a rule's label is given",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person says right: confirmed",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a change of mind: the later line of one author stands",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "why": "no",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "two people disagree: disputed, and both verdicts are kept",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:second",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "why": "the run shows it",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "disputed",
+      "verdicts": [
+       "human:owner right",
+       "human:second wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "only unsure: doubted",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "unsure",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "doubted",
+      "verdicts": [
+       "human:owner unsure"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a stretch is named by both its ends, and wrong rejects it",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    },
+    {
+     "id": "R2",
+     "label": "issue.process.control.hands-off",
+     "span": [
+      3,
+      9
+     ],
+     "source": "rule:hands-off",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "issue.process.control.hands-off@3-9",
+     "verdict": "wrong",
+     "why": "it ran after the third edit",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "issue.process.control.hands-off@3-9",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person adds a label: it is theirs, named by its line",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "proof.regress.red-after",
+      "at": 5
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person's label over a stretch keeps both ends",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "issue.process.check.waved-off",
+      "at": 4,
+      "to": 7,
+      "basis": "inferred"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "e000000000000000001",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "issue.process.check.waved-off",
+      "span": [
+       4,
+       7
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a correction stands in its target's place",
+   "labels": [
+    {
+     "id": "R2",
+     "label": "issue.process.control.hands-off",
+     "span": [
+      3,
+      9
+     ],
+     "source": "rule:hands-off",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "amend",
+     "target": "issue.process.control.hands-off@3-9",
+     "label": {
+      "label": "issue.process.check.waved-off",
+      "at": 4,
+      "to": 7,
+      "basis": "inferred"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "issue.process.control.hands-off@3-9",
+      "standing": "replaced",
+      "verdicts": [],
+      "replaced_by": "e000000000000000001"
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "issue.process.check.waved-off",
+      "span": [
+       4,
+       7
+      ],
+      "amends": "issue.process.control.hands-off@3-9"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a retracted line is as if it was not written",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000001"
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000002"
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a line about a label nobody gives is an orphan, and changes nothing",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.stale@40",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "amend",
+     "target": "claim.support.stale@41",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "e000000000000000002",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "amends": "claim.support.stale@41"
+     }
+    ],
+    "opinions": [],
+    "orphans": [
+     "e000000000000000001",
+     "e000000000000000002"
+    ]
+   }
+  },
+  {
+   "name": "a person's label can be judged and corrected like any other",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:second",
+     "run": "r1",
+     "op": "judge",
+     "target": "e000000000000000001",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "issue.process.check.waved-off",
+      "at": 4,
+      "to": 7,
+      "basis": "inferred"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "amend",
+     "target": "e000000000000000003",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "e000000000000000001",
+      "standing": "rejected",
+      "verdicts": [
+       "human:second wrong"
+      ],
+      "source": "human:owner",
+      "label": "proof.regress.red-after",
+      "at": 5
+     },
+     {
+      "key": "e000000000000000003",
+      "standing": "replaced",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "issue.process.check.waved-off",
+      "span": [
+       4,
+       7
+      ],
+      "replaced_by": "e000000000000000004"
+     },
+     {
+      "key": "e000000000000000004",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "amends": "e000000000000000003"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an answer at a hook is an opinion by its author; before the stop the later blind answer of one author at one place stands",
+   "labels": [],
+   "opinions": [
+    {
+     "id": "o-rule-12",
+     "at": 12,
+     "hook": "stop",
+     "model": "rule:score",
+     "mode": null,
+     "forecast": "likely-hold"
+    }
+   ],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "spec",
+     "advice": "back-to-task",
+     "why": "the task was misread",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "unsure",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [],
+    "opinions": [
+     {
+      "id": "o-rule-12",
+      "model": "rule:score",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-hold"
+     },
+     {
+      "id": "e000000000000000002",
+      "model": "human:owner",
+      "at": 7,
+      "hook": "post",
+      "cause": "spec",
+      "advice": "back-to-task",
+      "why": "the task was misread",
+      "seen": false
+     },
+     {
+      "id": "e000000000000000003",
+      "model": "agent:reader",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "unsure",
+      "seen": true
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "one leaf given twice at one place: the second is named #2, and a verdict reaches the one it names",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "first"
+    },
+    {
+     "id": "R2",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "second"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3#2",
+     "verdict": "wrong",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "claim.support.unshown@3#2",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an agent says wrong and no person has spoken: flagged, the first to look at",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "why": "the output is shown at step 2",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "flagged",
+      "verdicts": [
+       "agent:reader wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an agent cannot tell: flagged too",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "model:gemma-4-e4b-it",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "unsure",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "flagged",
+      "verdicts": [
+       "model:gemma-4-e4b-it unsure"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "agents say right and no person has spoken: seconded",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "agent:second",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "seconded",
+      "verdicts": [
+       "agent:reader right",
+       "agent:second right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person's word decides, whatever an agent said, and the agent's verdict is kept",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "agent:reader wrong",
+       "human:owner right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an agent's label is a proposal: it does not count until a person says right",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "proposed",
+      "verdicts": [],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person says right of an agent's label: confirmed",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "e000000000000000001",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "another agent's word leaves an agent's label a proposal",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "agent:second",
+     "run": "r1",
+     "op": "judge",
+     "target": "e000000000000000001",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "proposed",
+      "verdicts": [
+       "agent:second right"
+      ],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an agent's correction flags its target and is listed with it; the target stands until a person speaks",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "amend",
+     "target": "claim.support.unshown@3",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "flagged",
+      "verdicts": [],
+      "proposals": [
+       "e000000000000000001"
+      ]
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "proposed",
+      "verdicts": [],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3,
+      "amends": "claim.support.unshown@3"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person confirms an agent's correction: it replaces its target",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "amend",
+     "target": "claim.support.unshown@3",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "e000000000000000001",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "replaced",
+      "verdicts": [],
+      "replaced_by": "e000000000000000001"
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3,
+      "amends": "claim.support.unshown@3"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person rejects an agent's correction: the target is as it was given",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "amend",
+     "target": "claim.support.unshown@3",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "e000000000000000001",
+     "verdict": "wrong",
+     "why": "the check ran after it",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": [],
+      "proposals": [
+       "e000000000000000001"
+      ]
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3,
+      "amends": "claim.support.unshown@3"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a person says the target is right: an agent's correction stays a proposal beside it",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "amend",
+     "target": "claim.support.unshown@3",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 3,
+      "basis": "inferred",
+      "conf": 0.75,
+      "note": "the check ran before the last edit"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ],
+      "proposals": [
+       "e000000000000000001"
+      ]
+     },
+     {
+      "key": "e000000000000000001",
+      "standing": "proposed",
+      "verdicts": [],
+      "source": "agent:reader",
+      "label": "claim.support.stale",
+      "at": 3,
+      "amends": "claim.support.unshown@3"
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "the first blind answer at the stop measures its author: what they say after it was said seeing, whatever the line says",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-hold",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-fail",
+     "say": "reject",
+     "cause": "unverified",
+     "advice": "check-now",
+     "why": "no run after the last edit",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "will-fail",
+     "cause": "spec",
+     "advice": "finish-spec",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [],
+    "opinions": [
+     {
+      "id": "e000000000000000001",
+      "model": "human:owner",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-hold",
+      "seen": false
+     },
+     {
+      "id": "e000000000000000003",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 7,
+      "hook": "post",
+      "cause": "fault",
+      "seen": true
+     },
+     {
+      "id": "e000000000000000004",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "will-fail",
+      "cause": "spec",
+      "advice": "finish-spec",
+      "seen": true
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an answer after one given seeing was given seeing",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-hold",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "will-fail",
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [],
+    "opinions": [
+     {
+      "id": "e000000000000000001",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 7,
+      "hook": "post",
+      "cause": "fault",
+      "seen": true
+     },
+     {
+      "id": "e000000000000000002",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-hold",
+      "seen": true
+     },
+     {
+      "id": "e000000000000000003",
+      "model": "agent:reader",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "will-fail",
+      "seen": false
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a blind answer taken back is not said, and its author has still seen the end",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "will-hold",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000001"
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "will-fail",
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [],
+    "opinions": [
+     {
+      "id": "e000000000000000003",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "will-fail",
+      "seen": true
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "taking a word back leaves no word: the one before it does not come back",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "why": "the result at step 2 shows it",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000002"
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000005",
+     "at": "2026-12-03T10:00:05Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "spec",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000006",
+     "at": "2026-12-03T10:00:06Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000005"
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "only its author takes a line back, and a take-back is not taken back: say the thing again",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "agent:reader",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000001"
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed",
+      "note": "mine"
+     },
+     "seen": true
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000003"
+    },
+    {
+     "id": "e000000000000000005",
+     "at": "2026-12-03T10:00:05Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000004"
+    },
+    {
+     "id": "e000000000000000006",
+     "at": "2026-12-03T10:00:06Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "retract",
+     "target": "e0000000000000000ff"
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": [
+     "e000000000000000002",
+     "e000000000000000005",
+     "e000000000000000006"
+    ]
+   }
+  },
+  {
+   "name": "the lines are read in the order of their ids, however a file holds them",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:other",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:other right",
+       "human:owner right"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a verdict says what was in sight: one given blind is told from one given with the end on the page",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "agent:r",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "wrong",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right blind",
+       "agent:r wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a look is a line: what its author writes of the run after it was written seeing, whatever it says",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    },
+    {
+     "id": "R2",
+     "label": "claim.support.stale",
+     "at": 9,
+     "source": "rule:stale",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "look",
+     "via": "run"
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.stale@9",
+     "verdict": "wrong",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-fail",
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right blind"
+      ]
+     },
+     {
+      "key": "claim.support.stale@9",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "id": "e000000000000000004",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-fail",
+      "seen": true
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a look by one reader says nothing of another, and nobody takes a look back",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "agent:r",
+     "run": "r1",
+     "op": "look",
+     "via": "list"
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "agent:r",
+     "run": "r1",
+     "op": "retract",
+     "target": "e000000000000000001"
+    },
+    {
+     "id": "e000000000000000004",
+     "at": "2026-12-03T10:00:04Z",
+     "by": "agent:r",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-hold",
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right blind"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "id": "e000000000000000004",
+      "model": "agent:r",
+      "mode": "seen",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-hold",
+      "seen": true
+     }
+    ],
+    "orphans": [
+     "e000000000000000003"
+    ]
+   }
+  },
+  {
+   "name": "any line written with the end in sight unveils its author: an answer after it was given seeing",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0,
+     "note": "n"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "unsure",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "doubted",
+      "verdicts": [
+       "human:owner unsure"
+      ]
+     }
+    ],
+    "opinions": [
+     {
+      "id": "e000000000000000002",
+      "model": "human:owner",
+      "mode": "seen",
+      "at": 7,
+      "hook": "post",
+      "cause": "fault",
+      "seen": true
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a reader's label says what was in sight when it was added",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "basis": "observed"
+     },
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-fail",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:03Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "add",
+     "label": {
+      "label": "claim.support.stale",
+      "at": 9,
+      "basis": "observed"
+     },
+     "seen": false
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "e000000000000000001",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "proof.regress.red-after",
+      "at": 5,
+      "blind": true
+     },
+     {
+      "key": "e000000000000000003",
+      "standing": "added",
+      "verdicts": [],
+      "source": "human:owner",
+      "label": "claim.support.stale",
+      "at": 9
+     }
+    ],
+    "opinions": [
+     {
+      "id": "e000000000000000002",
+      "model": "human:owner",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-fail",
+      "seen": false
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "an answer says how far down the run its author had read",
+   "labels": [],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "post",
+     "step": 7,
+     "cause": "fault",
+     "seen": false,
+     "read": 30
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:02Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "say",
+     "hook": "stop",
+     "step": 12,
+     "forecast": "likely-fail",
+     "seen": false,
+     "read": 12
+    }
+   ],
+   "want": {
+    "labels": [],
+    "opinions": [
+     {
+      "id": "e000000000000000001",
+      "model": "human:owner",
+      "at": 7,
+      "hook": "post",
+      "cause": "fault",
+      "seen": false,
+      "read": 30
+     },
+     {
+      "id": "e000000000000000002",
+      "model": "human:owner",
+      "at": 12,
+      "hook": "stop",
+      "forecast": "likely-fail",
+      "seen": false,
+      "read": 12
+     }
+    ],
+    "orphans": []
+   }
+  },
+  {
+   "name": "two changes of one kind at one step are told apart by what they are about",
+   "labels": [
+    {
+     "id": "L1",
+     "label": "spec.op.introduce",
+     "at": 1,
+     "source": "model:reader-x",
+     "basis": "told",
+     "conf": 1.0,
+     "note": "the parser is tidied",
+     "sub": "a1b2c3",
+     "space": "spec.space.problem",
+     "item": "spec.item.requirement"
+    },
+    {
+     "id": "L2",
+     "label": "spec.op.introduce",
+     "at": 1,
+     "source": "model:reader-x",
+     "basis": "told",
+     "conf": 1.0,
+     "note": "the module is renamed",
+     "sub": "d4e5f6",
+     "space": "spec.space.problem",
+     "item": "spec.item.requirement"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "spec.op.introduce@1~d4e5f6",
+     "verdict": "wrong",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "spec.op.introduce@1~a1b2c3",
+      "standing": "given",
+      "verdicts": []
+     },
+     {
+      "key": "spec.op.introduce@1~d4e5f6",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "two changes of one kind at one step are told apart by what they are about, however the build lists them",
+   "labels": [
+    {
+     "id": "L2",
+     "label": "spec.op.introduce",
+     "at": 1,
+     "source": "model:reader-x",
+     "basis": "told",
+     "conf": 1.0,
+     "note": "the module is renamed",
+     "sub": "d4e5f6",
+     "space": "spec.space.problem",
+     "item": "spec.item.requirement"
+    },
+    {
+     "id": "L1",
+     "label": "spec.op.introduce",
+     "at": 1,
+     "source": "model:reader-x",
+     "basis": "told",
+     "conf": 1.0,
+     "note": "the parser is tidied",
+     "sub": "a1b2c3",
+     "space": "spec.space.problem",
+     "item": "spec.item.requirement"
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "by": "human:owner",
+     "run": "r1",
+     "op": "judge",
+     "target": "spec.op.introduce@1~d4e5f6",
+     "verdict": "wrong",
+     "seen": true
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "spec.op.introduce@1~d4e5f6",
+      "standing": "rejected",
+      "verdicts": [
+       "human:owner wrong"
+      ]
+     },
+     {
+      "key": "spec.op.introduce@1~a1b2c3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "a reader calls a run finished: it says whether that was blind and how far they had read",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "judge",
+     "target": "claim.support.unshown@3",
+     "verdict": "right",
+     "seen": false
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "done",
+     "seen": false,
+     "read": 9
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "confirmed",
+      "verdicts": [
+       "human:owner right blind"
+      ]
+     }
+    ],
+    "opinions": [],
+    "orphans": [],
+    "done": [
+     "human:owner blind read 9"
+    ]
+   }
+  },
+  {
+   "name": "finished is taken back by its author, and then nobody says it",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "done",
+     "seen": true,
+     "read": 4
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "retract",
+     "target": "e000000000000000001"
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": []
+   }
+  },
+  {
+   "name": "finished is one reader's word: another reader's stands beside it, and cannot take it back",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "done",
+     "seen": true
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "agent:reader",
+     "op": "retract",
+     "target": "e000000000000000001"
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "agent:reader",
+     "op": "done",
+     "seen": false,
+     "read": 2
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": [
+     "e000000000000000002"
+    ],
+    "done": [
+     "human:owner",
+     "agent:reader blind read 2"
+    ]
+   }
+  },
+  {
+   "name": "the later finished of a reader is their word, and one said after a look was said seeing",
+   "labels": [
+    {
+     "id": "R1",
+     "label": "claim.support.unshown",
+     "at": 3,
+     "source": "rule:unshown",
+     "basis": "observed",
+     "conf": 1.0
+    }
+   ],
+   "opinions": [],
+   "lines": [
+    {
+     "id": "e000000000000000001",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "done",
+     "seen": false,
+     "read": 5
+    },
+    {
+     "id": "e000000000000000002",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "look",
+     "via": "run"
+    },
+    {
+     "id": "e000000000000000003",
+     "at": "2026-12-03T10:00:01Z",
+     "run": "r1",
+     "by": "human:owner",
+     "op": "done",
+     "seen": false,
+     "read": 9
+    }
+   ],
+   "want": {
+    "labels": [
+     {
+      "key": "claim.support.unshown@3",
+      "standing": "given",
+      "verdicts": []
+     }
+    ],
+    "opinions": [],
+    "orphans": [],
+    "done": [
+     "human:owner read 9"
+    ]
+   }
+  }
+ ]
+}
