@@ -89,7 +89,7 @@ finetune:
     - "whitecircle: domain-routed Guardrails Policy Pack (halo-agent-critic)"
   eval_command: "bash competition/eval.sh"
   eval_data: "gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20 (410,931 rows across 12 splits / 8.47 GiB: repo-held-out test512_v3, test512_v6, test_stop1024, fresh_s3) plus live fresh unseen Open-SWE-Traces shards drawn by scripts/critic/fresh.py --prompt decision-f8"
-  post: ""
+  post: "https://x.com/Gangadhar_P/status/2132171771440775394"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -102,7 +102,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories:
   - "https://huggingface.co/datasets/gangadhar-payyavula/trace-critic-trajectories"
 builds_on:
