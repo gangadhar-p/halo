@@ -1,15 +1,17 @@
 """General-capability preservation check for the fine-tuned critic (`base` vs `ours`).
 
-    python scripts/critic/general_check.py --model google/gemma-4-E4B-it --adapter <adapter> [--out general.json]
+    python scripts/critic/general_check.py --model google/gemma-4-26B-A4B-it --adapter <adapter> [--out general.json]
 
-Runs a deterministic, zero-download suite of 40 programmatically verified tasks across 4 orthogonal
-domains (10 each) to confirm our LoRA adapter preserves general Gemma 4 E4B capability without
+Runs a deterministic, zero-download suite of 60 programmatically verified tasks across 6 orthogonal
+domains (10 each) to confirm our LoRA adapter preserves general Gemma 4 capability without
 catastrophic forgetting:
 
   - `math`: exact-integer arithmetic and multi-step word problems
   - `json_schema`: strict JSON object formatting with typed fields and no surrounding prose
   - `instruction`: exact output constraints (line count, banned characters, exact word count, casing)
   - `code`: exact output tracing and bug spotting on short Python snippets
+  - `general_knowledge`: concise factual QA verified by exact canonical match
+  - `tool_use`: structured function/argument selection for tool-calling prompts
 
 Loads the base model once (BF16 on CUDA, FP32 on CPU), evaluates `base` greedily (`do_sample=False`,
 thinking disabled), attaches the PEFT adapter in place, evaluates `ours` identically, and prints a

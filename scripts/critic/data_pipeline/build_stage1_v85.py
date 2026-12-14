@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
-import enrich_wc_v7  # noqa: E402
+import enrich_whitecircle as enrich_wc_v7  # noqa: E402
 import jev_pack  # noqa: E402
 
 DROPPED_NOISY_SETS: frozenset[str] = frozenset({"swe-s01", "swe-s02", "swe-s03", "swe-s04"})

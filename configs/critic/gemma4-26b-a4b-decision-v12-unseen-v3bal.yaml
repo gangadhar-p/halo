@@ -2,7 +2,7 @@
 # Warm-starts directly from immutable @w2a-svd-679 and trains on the 32,000-row leak-verified balanced
 # mix_unseen_w2a_v3_bal.jsonl (desktop yes_rate=0.38, pybot=5k, 1,811 ptb stop rows, 12k unseen SWE).
 model_name_or_path: google/gemma-4-26B-A4B-it
-init_adapter: hf://gangadhar-payyavula/trace-critic-26b@677f3d66cc375a2f10e54012760ed56128aa9f00  # tag: w2a-svd-679
+init_adapter: hf://gangadhar-payyavula/trace-critic-26b@677f3d66cc375a2f10e54012760ed56128aa9f00  # w2a-svd-679 weights commit (identical sha256 to tag @ c1dcf60e)
 train_dataset: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/train/mix_unseen_w2a_v3_bal.jsonl
 eval_dataset: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/eval/validation.jsonl
 priors_path: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/priors.json

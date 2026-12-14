@@ -158,14 +158,19 @@ if [ "$FROM_PARENT" -eq 0 ]; then
     run_sft "${STAGE2_CONFIGS[$i]}" "$run_dir"
   done
 
-  STAGE2_ADAPTERS=()
-  for spec in "${STAGE2_CKPTS[@]}"; do
-    idx="${spec%%:*}"
-    ckpt="${spec#*:}"
-    STAGE2_ADAPTERS+=("${STAGE2_RUN_DIRS[$idx]}/${ckpt}")
-  done
-  STAGE2_PARENT_DIR="${WORK_DIR}/stage2-parent-svd64"
-  run_soup_and_verify "$STAGE2_PARENT_DIR" --adapters "${STAGE2_ADAPTERS[@]}" --weights "${STAGE2_WEIGHTS[@]}"
+  if [ -n "$MAX_STEPS" ] && [ "$MAX_STEPS" -lt 400 ]; then
+    echo "=== SMOKE MODE (MAX_STEPS=${MAX_STEPS} < 400): skipping Stage-2 steps 300/400 QR-SVD merge ==="
+    STAGE2_PARENT_DIR="${STAGE2_RUN_DIRS[0]}/checkpoint-${MAX_STEPS}"
+  else
+    STAGE2_ADAPTERS=()
+    for spec in "${STAGE2_CKPTS[@]}"; do
+      idx="${spec%%:*}"
+      ckpt="${spec#*:}"
+      STAGE2_ADAPTERS+=("${STAGE2_RUN_DIRS[$idx]}/${ckpt}")
+    done
+    STAGE2_PARENT_DIR="${WORK_DIR}/stage2-parent-svd64"
+    run_soup_and_verify "$STAGE2_PARENT_DIR" --adapters "${STAGE2_ADAPTERS[@]}" --weights "${STAGE2_WEIGHTS[@]}"
+  fi
 else
   echo "=== [Stage 2] Skipped (--from-parent: using 40-char HF-pinned parent in Stage-3 YAML) ==="
 fi
@@ -202,6 +207,20 @@ PY
   fi
   run_sft "$cfg" "$run_dir"
 done
+
+if [ -n "$MAX_STEPS" ] && [ "$MAX_STEPS" -lt 500 ]; then
+  echo "=== SMOKE MODE (MAX_STEPS=${MAX_STEPS} < 500): skipping steps 300/400/500 QR-SVD merge ==="
+  if [ "$DRY_RUN" -eq 0 ]; then
+    smoke_ckpt="${STAGE3_RUN_DIRS[0]}/checkpoint-${MAX_STEPS}"
+    if [ ! -f "${smoke_ckpt}/adapter_model.safetensors" ]; then
+      echo "[ERROR] Expected smoke checkpoint missing: ${smoke_ckpt}/adapter_model.safetensors" >&2
+      exit 1
+    fi
+    echo "[verify] Smoke checkpoint verified: ${smoke_ckpt}/adapter_model.safetensors"
+  fi
+  echo "=== DONE (smoke test): ${STAGE3_RUN_DIRS[0]} ==="
+  exit 0
+fi
 
 echo "=== [Soup] Building exact QR-SVD r=${SVD_RANK} champion adapter ==="
 STAGE3_ADAPTERS=()

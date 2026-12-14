@@ -13,14 +13,13 @@ Balanced 7-domain RL/GRPO mix with unseen-first prioritization:
 from __future__ import annotations
 
 import hashlib
-import os
 import json
+import os
 import random
 import re
-import subprocess
+import sys
 import tarfile
 import time
-import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -70,11 +69,17 @@ def row_fp(row: dict) -> tuple[str, str, str]:
 def row_outcome(row: dict) -> tuple[bool, int]:
     for q in row.get("questions") or ():
         if q.get("qid") == "outcome.holds":
-            ans = str(q.get("answer", "")).strip().lower()
-            if ans in ("yes", "1", "true"):
+            tok = str(q.get("target_token") or q.get("answer") or "").strip().lower()
+            if tok in ("yes", "1", "true"):
                 return True, 1
-            if ans in ("no", "0", "false"):
+            if tok in ("no", "0", "false"):
                 return True, 0
+            t = q.get("target")
+            if t in (0, 1):
+                return True, (1 if t == 0 else 0)
+            targets = q.get("targets")
+            if isinstance(targets, list) and targets:
+                return True, (1 if 0 in targets else 0)
             # Check soft target if present
             st = q.get("soft_target")
             if isinstance(st, dict) and "Yes" in st:
@@ -84,6 +89,9 @@ def row_outcome(row: dict) -> tuple[bool, int]:
 
 
 def main() -> int:
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__ or "Build experimental 16,000-row mix_RL_v2.jsonl (use env STAGE_DIR, V85_TRAIN, V12_SRC, OUT_DIR).")
+        return 0
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 

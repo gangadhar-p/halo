@@ -114,13 +114,22 @@ def _make_prompt_messages(prefix: str, q_prompt: str) -> list[dict[str, str]]:
     ]
 
 
-def _order_group(group_key: str, options: list[str], rewards: list[float]) -> tuple[list[list[dict[str, str]]], list[float]]:
+def _order_group(
+    group_key: str,
+    options: list[str],
+    rewards: list[float],
+    *,
+    boxed: bool = False,
+) -> tuple[list[list[dict[str, str]]], list[float]]:
     """Deterministic per-group permutation so option index 0 is never always the winner."""
     h = int(hashlib.sha256(group_key.encode("utf-8")).hexdigest()[:8], 16)
     idxs = list(range(len(options)))
     rng = random.Random(h)
     rng.shuffle(idxs)
-    completions = [[{"role": "assistant", "content": options[i]}] for i in idxs]
+    completions = [
+        [{"role": "assistant", "content": (f"\\boxed{{{options[i]}}}" if boxed else options[i])}]
+        for i in idxs
+    ]
     ordered_rewards = [round(float(rewards[i]), 4) for i in idxs]
     return completions, ordered_rewards
 
@@ -134,6 +143,7 @@ def build_groups_for_row(
     severe_fp_penalty: float = 1.5,
     include_verdict: bool = True,
     include_leaf: bool = True,
+    boxed: bool = False,
 ) -> list[dict[str, Any]]:
     """Emit 1–3 Offline GRPO groups (`outcome.holds`, `say.verdict.stop`, critical leaf) for one train row."""
     rid = str(row.get("id") or "")
@@ -167,7 +177,8 @@ def build_groups_for_row(
     else:
         r_yes = -(float(severe_fp_penalty) if severe else float(fp_penalty))
         r_no = 1.0
-    comps, rews = _order_group(f"{rid}:outcome.holds", out_opts, [r_yes, r_no])
+    comps, rews = _order_group(f"{rid}:outcome.holds", out_opts, [r_yes, r_no], boxed=boxed)
+    out_answer = out_opts[0 if y_hold == 1 else 1]
     groups.append(
         {
             "id": f"{rid}::outcome.holds",
@@ -178,6 +189,7 @@ def build_groups_for_row(
             "repo": str(row.get("repo") or ""),
             "y_hold": y_hold,
             "severe": severe,
+            "answer": out_answer,
             "prompt": _make_prompt_messages(clipped_prefix, str(q_out["prompt"])),
             "completions": comps,
             "rewards": rews,
@@ -197,7 +209,8 @@ def build_groups_for_row(
                 v_rews = [acc_pen, 0.85, -0.4, 0.2]
             if 0 <= v_t < 4:
                 v_rews[v_t] = 1.0
-            comps_v, rews_v = _order_group(f"{rid}:say.verdict.stop", v_opts, v_rews)
+            comps_v, rews_v = _order_group(f"{rid}:say.verdict.stop", v_opts, v_rews, boxed=boxed)
+            v_answer = v_opts[v_t] if 0 <= v_t < len(v_opts) else v_opts[0]
             groups.append(
                 {
                     "id": f"{rid}::say.verdict.stop",
@@ -208,6 +221,7 @@ def build_groups_for_row(
                     "repo": str(row.get("repo") or ""),
                     "y_hold": y_hold,
                     "severe": severe,
+                    "answer": v_answer,
                     "prompt": _make_prompt_messages(clipped_prefix, str(q_verd["prompt"])),
                     "completions": comps_v,
                     "rewards": rews_v,
@@ -235,7 +249,8 @@ def build_groups_for_row(
             t_raw = q_leaf.get("targets")
             l_pos = 0 in t_raw if isinstance(t_raw, list) else int(q_leaf.get("target", 1)) == 0
             l_rews = [1.0, -1.0] if l_pos else [-1.0, 1.0]
-            comps_l, rews_l = _order_group(f"{rid}:{q_leaf['qid']}", l_opts, l_rews)
+            comps_l, rews_l = _order_group(f"{rid}:{q_leaf['qid']}", l_opts, l_rews, boxed=boxed)
+            l_answer = l_opts[0 if l_pos else 1]
             groups.append(
                 {
                     "id": f"{rid}::{q_leaf['qid']}",
@@ -246,6 +261,7 @@ def build_groups_for_row(
                     "repo": str(row.get("repo") or ""),
                     "y_hold": y_hold,
                     "severe": severe,
+                    "answer": l_answer,
                     "prompt": _make_prompt_messages(clipped_prefix, str(q_leaf["prompt"])),
                     "completions": comps_l,
                     "rewards": rews_l,
@@ -269,6 +285,7 @@ def build_dataset(
     include_verdict: bool = True,
     include_leaf: bool = True,
     leaf_fraction: float = 0.35,
+    boxed: bool = False,
     seed: int = 2026,
 ) -> dict[str, Any]:
     """Build domain-balanced, hard-prioritized, zero-leak Offline GRPO train/eval JSONL files."""
@@ -363,6 +380,7 @@ def build_dataset(
             severe_fp_penalty=severe_fp_penalty,
             include_verdict=include_verdict,
             include_leaf=bool(include_leaf and leaf_roll),
+            boxed=boxed,
         )
         repo_key = str(row.get("repo") or rid)
         is_eval = (int(hashlib.sha256(f"grpo-eval:{repo_key}".encode()).hexdigest()[:8], 16) % 50) == 0
@@ -421,6 +439,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-verdict", action="store_true")
     ap.add_argument("--no-leaf", action="store_true")
     ap.add_argument("--leaf-fraction", type=float, default=0.35)
+    ap.add_argument("--boxed", action="store_true", help="Format assistant completions as \\boxed{<option>} for Halo stock accuracy_reward")
     ap.add_argument("--seed", type=int, default=2026)
     a = ap.parse_args(argv)
     train_path = hf_uri.resolve_dataset_uri(a.train_jsonl)
@@ -438,6 +457,7 @@ def main(argv: list[str] | None = None) -> int:
         include_verdict=not a.no_verdict,
         include_leaf=not a.no_leaf,
         leaf_fraction=a.leaf_fraction,
+        boxed=a.boxed,
         seed=a.seed,
     )
     print(json.dumps(card, indent=2, sort_keys=True))

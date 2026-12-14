@@ -37,6 +37,7 @@ def test_license_and_forbidden_filtering_permissive_only(tmp_path: Path) -> None
         dataset_repo="owner/halo-decision-trajectories-v85",
         license_policy="permissive-only",
         dry_run=False,
+        splits=("train",),
     )
     tr = stats["train"]
     assert tr["kept_rows"] == 2
@@ -70,6 +71,7 @@ def test_annotation_only_strips_unspecified_prefix(tmp_path: Path) -> None:
         dataset_repo="owner/ds",
         license_policy="annotation-only",
         dry_run=False,
+        splits=("validation",),
     )
     assert stats["validation"]["kept_rows"] == 2
     assert stats["validation"]["annotation_only_unspecified"] == 1
@@ -134,6 +136,7 @@ def test_full_public_keeps_all_public_and_fails_on_nested_forbidden(tmp_path: Pa
         dataset_repo="gangadhar-payyavula/trace-critic-data",
         license_policy="full-public",
         dry_run=False,
+        splits=("train",),
         fail_on_forbidden=True,
     )
     assert stats["train"]["kept_rows"] == 2
@@ -165,9 +168,29 @@ def test_full_public_keeps_all_public_and_fails_on_nested_forbidden(tmp_path: Pa
             dataset_repo="gangadhar-payyavula/trace-critic-data",
             license_policy="full-public",
             dry_run=False,
+            splits=("train",),
             fail_on_forbidden=True,
         )
     except RuntimeError as exc:
         assert "Forbidden/private rows detected" in str(exc)
     else:
         raise AssertionError("Expected RuntimeError on nested forbidden string")
+
+
+def test_stage_dataset_rejects_missing_requested_split(tmp_path: Path) -> None:
+    ds_dir = tmp_path / "ds-partial"
+    ds_dir.mkdir()
+    _write_jsonl(ds_dir / "train.jsonl", [{"id": "swe/open-swe-v2/ok@stop.1", "source": "swe", "prefix": "ok"}])
+    try:
+        phr.stage_dataset(
+            ds_dir,
+            tmp_path / "out-partial",
+            dataset_repo="gangadhar-payyavula/trace-critic-data",
+            license_policy="full-public",
+            dry_run=True,
+            splits=("train", "eval/missing_split"),
+        )
+    except FileNotFoundError as exc:
+        assert "missing_split" in str(exc)
+    else:
+        raise AssertionError("Expected FileNotFoundError when a requested split is missing")

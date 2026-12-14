@@ -1,6 +1,6 @@
 """Bridge Halo Sampling Factory non-privileged waves into the Stage-1 HOLD/FAIL SFT format.
 
-    factory_s1.py [--factory <app data>/data/factory]
+    factory_teacher_runner.py [--factory ./data/factory]
                   [--cache <app data>/local/cache/derived/factory-prompts]
                   [--out <app data>/data/samples/sft-stage1-factory]
                   [--existing-index <app data>/data/samples/sft-stage1/index.jsonl]
@@ -46,18 +46,17 @@ from pathlib import Path
 from typing import Any, Protocol
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))  # tools/traj, when run with -I
+sys.path.insert(0, str(HERE.parent))  # scripts/critic
 sys.path.insert(0, str(HERE))
 
+import appdata  # noqa: E402
 import export  # noqa: E402
 import fold  # noqa: E402
 import items  # noqa: E402
+import judge  # noqa: E402
 import r2  # noqa: E402
 import sft  # noqa: E402
-import stage1  # noqa: E402
-
-import appdata  # noqa: E402
-import judge  # noqa: E402
+import stage1_teacher_labeling as stage1  # noqa: E402
 import taxonomy  # noqa: E402
 
 R2_PREFIX = appdata.factory_prefix()

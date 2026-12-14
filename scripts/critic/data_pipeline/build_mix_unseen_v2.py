@@ -19,14 +19,13 @@ Stage-2 broad continuation mix across all 7 domains:
 from __future__ import annotations
 
 import hashlib
-import os
 import json
+import os
 import random
 import re
-import subprocess
+import sys
 import tarfile
 import time
-import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -89,11 +88,21 @@ def row_outcome_yes(row: dict) -> tuple[bool, int]:
 
 
 def main() -> int:
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__ or "Build Stage-2 broad mix_unseen_w2a_v2.jsonl (requires V85_TRAIN unless --allow-missing-stage1).")
+        return 0
+    allow_missing_stage1 = "--allow-missing-stage1" in sys.argv[1:]
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     w2a_tids: set[str] = set()
-    if V85_TRAIN.is_file():
+    if not V85_TRAIN.is_file():
+        if not allow_missing_stage1:
+            raise FileNotFoundError(
+                f"Required Stage-1 reference split missing: {V85_TRAIN} "
+                "(set V85_TRAIN to train/decision-v8.5-f8.jsonl or pass --allow-missing-stage1)"
+            )
+    else:
         with V85_TRAIN.open("r", encoding="utf-8") as f:
             for ln in f:
                 if not ln.strip():

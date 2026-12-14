@@ -1,7 +1,7 @@
 # Portable Stock-Container Stage-2 Unseen-14k Continuation — Seed 2 (Gemma 4 26B-A4B MoE, ZERO GRPO)
 # Exact replicate of gemma4-26b-a4b-decision-v12-unseen-14k.yaml with independent seed=2097.
 model_name_or_path: google/gemma-4-26B-A4B-it
-init_adapter: hf://gangadhar-payyavula/trace-critic-26b@677f3d66cc375a2f10e54012760ed56128aa9f00  # tag: w2a-svd-679
+init_adapter: hf://gangadhar-payyavula/trace-critic-26b@677f3d66cc375a2f10e54012760ed56128aa9f00  # w2a-svd-679 weights commit (identical sha256 to tag @ c1dcf60e)
 train_dataset: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/train/mix_unseen_w2a.jsonl
 eval_dataset: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/eval/validation.jsonl
 priors_path: hf://gangadhar-payyavula/trace-critic-data@2ba0db9093cc1081a3029644d9a3b1b4f36f6158/priors.json

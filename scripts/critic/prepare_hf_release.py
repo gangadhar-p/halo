@@ -1,19 +1,19 @@
 #!/usr/bin/env python
 """Local dry-run / staging packager for Hugging Face Model (LoRA adapter) and Dataset release.
 
-NEVER uploads or pushes anything unless `--push` is explicitly passed; by default writes a complete,
-auditable local release bundle (model card, adapter weights, license-filtered dataset splits + dataset card)
-under `--out-dir` and prints a JSON manifest for owner review.
+Writes a complete, auditable local release bundle (model card, adapter weights, license-filtered
+dataset splits + dataset card) under `--out-dir` and prints a JSON manifest for owner review.
 
 License & privacy enforcement (non-negotiable):
   1. Hard-excludes ALL privileged (`-priv`) and non-public/internal sources using `check_submission.FORBIDDEN_CONTENT_PATTERNS`
      plus non-public dataset prefixes (`nvidia-step-round4`, `deep-swe-bench`, `code-decision-dump`).
-  2. Separates the 14 explicitly permissive upstream sources (CC BY 4.0 / Apache-2.0 / MIT / CC0-1.0) from the 5
-     `unspecified (public)` upstream sources (`SWE-Gym/OpenHands-Sampled`, `R2E-Gym/Verifier-Trajs`,
-     `McGill-NLP/agent-reward-bench`, `togethercomputer/CoderForge-Eval`, `PreTrainBench/new-traces`):
-       - `--license-policy permissive-only` (default, safest): drops `unspecified (public)` rows completely.
+  2. Tracks all 25 public upstream datasets (`23` permissive OSI/CC — 19 HF-tagged + 4 GitHub SPDX verified —
+     plus `2` public research datasets without an upstream SPDX tag: `McGill-NLP/agent-reward-bench` and
+     `togethercomputer/CoderForge-Preview-32B-SWE-Bench-Verified-Evaluation-trajectories`):
+       - `--license-policy full-public` (default): keeps all 25 public sources with full attribution + takedown notice.
        - `--license-policy annotation-only`: keeps our original taxonomy/decision annotations (`id`, `source`, `hook`,
          `questions`, `targets`, `weights`, `tiers`) while stripping upstream `prefix` text on `unspecified` rows.
+       - `--license-policy permissive-only`: drops `unspecified (public)` rows completely.
 """
 
 from __future__ import annotations
@@ -31,10 +31,11 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_submission  # noqa: E402
 
-_PRIVATE_DATA_PATTERNS = getattr(
-    check_submission,
-    "PRIVATE_DATA_PATTERNS",
-    check_submission.FORBIDDEN_CONTENT_PATTERNS,
+_PRIVATE_DATA_PATTERNS = tuple(
+    getattr(check_submission, "PRIVATE_DATA_PATTERNS", check_submission.FORBIDDEN_CONTENT_PATTERNS)
+) + tuple(
+    p for p in check_submission.FORBIDDEN_CONTENT_PATTERNS
+    if any(k in p[0].lower() for k in ("hf", "token", "key", "secret"))
 )
 _COMBINED_PRIVATE_DATA_RE = re.compile(
     "|".join(f"(?:{rx.pattern})" for _, rx in _PRIVATE_DATA_PATTERNS),
@@ -122,12 +123,14 @@ MODEL_ALLOWLIST_FILES: frozenset[str] = frozenset(
 )
 
 PERMISSIVE_PROVENANCE: list[dict[str, str]] = [
-    {"dataset": "nvidia/Open-SWE-Traces", "license": "CC BY 4.0", "domain": "SWE (5 harnesses + Scale-SWE)"},
+    {"dataset": "nvidia/Open-SWE-Traces", "license": "CC BY 4.0", "domain": "SWE (5 harnesses)"},
+    {"dataset": "AweAI-Team/Scale-SWE-Distilled-DeepSeek-v4-Pro-High-41k", "license": "CC BY 4.0", "domain": "SWE (Scale-SWE distilled)"},
     {"dataset": "nvidia/Nemotron-Agentic-v1", "license": "CC BY 4.0", "domain": "Multi-turn agentic / tool calling"},
     {"dataset": "nebius/SWE-rebench-openhands-trajectories", "license": "CC BY 4.0", "domain": "SWE (OpenHands)"},
     {"dataset": "nebius/SWE-agent-trajectories", "license": "CC BY 4.0", "domain": "SWE (SWE-agent)"},
     {"dataset": "SWE-bench/SWE-smith-trajectories", "license": "MIT", "domain": "SWE (SWE-smith)"},
     {"dataset": "ByteDance-Seed/Multi-SWE-bench", "license": "CC0-1.0", "domain": "Multilingual SWE"},
+    {"dataset": "bigcode/bigcodebench", "license": "Apache-2.0", "domain": "Code synthesis (blind rollouts)"},
     {"dataset": "HuggingFaceSwarms/pybot-traces", "license": "Apache-2.0", "domain": "Multi-agent review/swarm"},
     {"dataset": "aisa-group/PostTrainBench-Trajectories", "license": "MIT (GitHub verified)", "domain": "Post-training (8 CLIs)"},
     {"dataset": "open-thoughts/AgentTrove", "license": "Apache-2.0", "domain": "Multi-env Harbor"},
@@ -244,7 +247,7 @@ datasets:
 
 > **Competition Submission:** Post-trained for the [White Circle Halo Competition](https://github.com/whitecircle/halo) (`ft-gemma` track) using [Halo](https://github.com/whitecircle/halo) (`public.ecr.aws/whitecircle/halo:blackwell-1.3.0` and `:vllm-0.32.0-1.3.0`).
 {writeup_line}
-Plain stock causal `{base_model}` (`apache-2.0`, ungated) post-trained with a standard vLLM-servable BF16 PEFT LoRA adapter (`r=64, alpha=128`) using **single-forward-pass shared-prefix multi-question decision decoding** across our full `v1.4.3` agent-trajectory taxonomy (`outcome.holds` + 3 core heads + 32 parent groups + 32 within-group choices + 175 leaves = `249` single-token decision tasks).
+Plain stock causal `{base_model}` (`apache-2.0`, ungated) post-trained with a standard vLLM-servable BF16 PEFT LoRA adapter (`r=64, alpha=128`) using **single-forward-pass shared-prefix multi-question decision decoding** across our full `v1.4.3` agent-trajectory taxonomy (`outcome.holds` + 9 core heads + 32 parent groups + 32 within-group choices + 175 leaves = `249` single-token decision tasks).
 
 ## Highlights
 
@@ -271,7 +274,7 @@ python scripts/critic/eval_vllm_decision.py --model {base_model} --strict-logpro
   --out-dir /tmp/vllm-eval
 ```
 
-For stock vLLM 0.32.0 serving of Gemma 4 LoRA adapters, load the 284 MB adapter directly with `--enable-lora --lora-modules critic={repo_id}` (zero merge required) or merge with `scripts/critic/merge_adapter.py`, and request `logprobs` over the single option token (`Yes`/`No` or `A`..`P`) with `enable_prefix_caching=True`.
+For stock vLLM 0.32.0 serving of Gemma 4 LoRA adapters, load the 284 MiB (297.4 MB) adapter directly with `--enable-lora --lora-modules critic={repo_id}` (zero merge required) or merge with `scripts/critic/merge_adapter.py`, and request `logprobs` over the single option token (`Yes`/`No` or `A`..`P`) with `enable_prefix_caching=True`.
 """
 
 
@@ -349,7 +352,7 @@ tags:
 Full-taxonomy (`v1.4.3`, 249 tasks / 175 leaves) shared-prefix decision dataset for evaluating autonomous coding, terminal, post-training, multi-agent review, safety, browser, and desktop agents.
 
 - **License policy applied:** `{license_policy}` (strictly excludes all privileged `-priv` oracle traces, private sessions, and non-public archives; every original decision annotation and taxonomy label is released under Apache-2.0, while upstream trajectory text remains subject to each upstream dataset's license listed below).
-- **Teacher provenance:** Open teachers (`Muse-Ember-1.1` via Nebius, `thinkingmachines/Inkling-2-Mini` via Tinker, and `Prism-ML/Ternary-Bonsai-27B` via Together) plus selective verified White Circle Guardrails Policy (`halo-agent-critic`) tie-breaker labels, aligned against objective ground-truth verifier outcomes.
+- **Teacher provenance:** Three blind labeling teachers (`Muse-Ember-1.1` via Nebius, `thinkingmachines/Inkling-2-Mini` via Tinker, and `Prism-ML/Ternary-Bonsai-27B` via Together), Fireworks (`thinkingmachines/Inkling-2-Small`, 594B-param MoE) for execution-verified blind coding rollouts, plus selective verified White Circle Guardrails Policy (`halo-agent-critic`) tie-breaker labels, aligned against objective ground-truth verifier outcomes.
 - **Split hygiene:** Strict repo/task-grouped train/validation/test splits (`repo_overlaps = 0`).
 
 ## Split Summary
@@ -366,6 +369,23 @@ Full-taxonomy (`v1.4.3`, 249 tasks / 175 leaves) shared-prefix decision dataset 
 {extra_sources_block}"""
 
 
+DEFAULT_RELEASE_SPLITS: tuple[str, ...] = (
+    "train/decision-v8.5-f8",
+    "train/mix_A",
+    "train/mix_B",
+    "train/mix_unseen_w2a",
+    "train/mix_unseen_w2a_v2",
+    "train/mix_unseen_w2a_v3_bal",
+    "train/mix_RL",
+    "eval/validation",
+    "eval/test512_v3",
+    "eval/test512_v6",
+    "eval/val_stop1024",
+    "eval/test_stop1024",
+    "eval/fresh_s3",
+)
+
+
 def stage_dataset(
     dataset_dir: Path,
     out_dir: Path,
@@ -373,17 +393,20 @@ def stage_dataset(
     dataset_repo: str,
     license_policy: str,
     dry_run: bool,
-    splits: tuple[str, ...] = ("train", "validation", "test"),
+    splits: tuple[str, ...] = DEFAULT_RELEASE_SPLITS,
     writeup_url: str = "",
     fail_on_forbidden: bool = False,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    missing = [str(dataset_dir / f"{s}.jsonl") for s in splits if not (dataset_dir / f"{s}.jsonl").is_file()]
+    if missing:
+        raise FileNotFoundError(f"Requested dataset split(s) missing under {dataset_dir}: {', '.join(missing)}")
     split_stats: dict[str, Any] = {}
     for split_name in splits:
         src = dataset_dir / f"{split_name}.jsonl"
-        if not src.is_file():
-            continue
         dst = out_dir / f"{split_name}.jsonl"
+        if not dry_run:
+            dst.parent.mkdir(parents=True, exist_ok=True)
         kept = 0
         dropped_forbidden = 0
         dropped_unspec = 0
@@ -435,6 +458,11 @@ def stage_dataset(
             "by_source": dict(sorted(by_src.items())),
             "by_unspecified_repo": dict(sorted(by_unspec_repo.items())),
         }
+
+    if not split_stats:
+        raise FileNotFoundError(
+            f"No requested split files found under {dataset_dir} for splits={list(splits)}; refusing to emit an empty release."
+        )
 
     for meta_name in ("catalog.json", "priors.json", "card.json", "manifest_card.json"):
         meta_src = dataset_dir / meta_name
@@ -505,8 +533,8 @@ def main() -> int:
     )
     ap.add_argument(
         "--splits",
-        default="train,validation,test",
-        help="Comma-separated JSONL stems to stage (e.g. 'train,validation,test' or 'mix_A,mix_B,mix_RL,validation')",
+        default=",".join(DEFAULT_RELEASE_SPLITS),
+        help="Comma-separated JSONL stems to stage (defaults to all 13 released train/* and eval/* splits)",
     )
     ap.add_argument("--writeup-url", default="", help="Optional public writeup URL to include in both HF cards")
     ap.add_argument("--fail-on-forbidden", action="store_true", help="Exit non-zero if any forbidden/private row is encountered")

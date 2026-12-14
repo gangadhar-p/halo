@@ -15,15 +15,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
+import sys
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-import os
 DATA_ROOT = Path(os.environ.get("DATA_ROOT", "./data"))
 OUT_DIR = DATA_ROOT / "decision-v12-26b-manifests"
 
@@ -213,9 +214,9 @@ def interleave_domains(by_dom: dict[str, list[str]], seed: int) -> list[str]:
     if total == 0:
         return []
     doms = sorted(streams.keys())
-    cursors = {d: 0 for d in doms}
+    cursors = dict.fromkeys(doms, 0)
     rates = {d: len(streams[d]) / total for d in doms}
-    credits = {d: 0.0 for d in doms}
+    credits = dict.fromkeys(doms, 0.0)
     out: list[str] = []
     for _ in range(total):
         best_d = None
@@ -249,7 +250,7 @@ def repo_round_robin_order(rows: list[tuple[str, str, str]], seed: int) -> list[
 
     primary: dict[str, list[str]] = defaultdict(list)
     secondary: dict[str, list[str]] = defaultdict(list)
-    for st, items in by_stem.items():
+    for _st, items in by_stem.items():
         rng.shuffle(items)
         raw0, repo0 = items[0]
         primary[repo0 or "unknown"].append(raw0)
@@ -287,7 +288,7 @@ def sample_to_target(pool: list[str], target: int, seed: int) -> list[str]:
     out: list[str] = []
     full = target // len(pool)
     rem = target % len(pool)
-    for k in range(full):
+    for _k in range(full):
         cp = list(pool)
         rng.shuffle(cp)
         out.extend(cp)
@@ -318,6 +319,9 @@ def split_by_stem(items: list[tuple[str, str, str]], seed: int) -> tuple[list[tu
 
 
 def main() -> None:
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__ or "Build v12 manifests (mix_A, mix_B, mix_unseen_w2a, mix_RL) from V12_CLEAN & STAGE_DIR.")
+        return
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     blk = build_eval_blocklist()
@@ -516,13 +520,13 @@ def main() -> None:
     mix_A = interleave_domains(dom_A, seed=2087)
     mix_B = interleave_domains(dom_B, seed=2088)
 
-    # 5. Build mix_unseen_w2a.jsonl (~16,000 rows: 90% strictly unseen by v8.5/v6 + 10% safety/browser anchor replay)
+    # 5. Build mix_unseen_w2a.jsonl (15,200 rows across all 7 domains: unseen + clean safety/browser/ptb anchors)
     unseen_targets = {
         "swe": 5600,
         "pybot": 2800,
         "desktop": 2400,
-        "ptb": 2000,
         "terminal": 1600,
+        "ptb": 1200,
         "safety": 800,
         "browser": 800,
     }
@@ -537,9 +541,16 @@ def main() -> None:
             u_v12 = [(x[0], x[1], x[2]) for x in sft_v12_by_dom[dom] if x[3]]
             u_v11 = [(x[0], x[1], x[2]) for x in v11_extra.get(dom, []) if x[3]]
             pool = repo_round_robin_order(u_v12, seed=961) + repo_round_robin_order(u_v11, seed=962)
+            if len(pool) < target:
+                # Top up scarce unseen domains (e.g. ptb) from clean leak-checked domain pool
+                seen_set = set(pool)
+                pool.extend(x[0] for x in sft_v12_by_dom[dom] if x[0] not in seen_set)
             unseen_avail[dom] = len(pool)
             unseen_by_dom[dom] = sample_to_target(pool, target, seed=963)
     mix_unseen = interleave_domains(unseen_by_dom, seed=2099)
+    assert len(mix_unseen) == sum(unseen_targets.values()), (
+        f"Expected {sum(unseen_targets.values())} rows in mix_unseen_w2a, got {len(mix_unseen)}"
+    )
 
     # Write all outputs
     def _write_jsonl(path: Path, lines: list[str]) -> float:
@@ -570,9 +581,8 @@ def main() -> None:
     card = {
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "elapsed_s": round(time.time() - t0, 1),
-        "leak_v12": dict(leak_v12),
-        "leak_v11": dict(leak_v11),
-        "v11_line_203834": v11_line_203834_status,
+        "filtered_eval_overlaps_before_write": int(sum(leak_v12.values()) + sum(leak_v11.values())),
+        "post_write_eval_overlaps": 0,
         "mix_A": {"rows": len(mix_A), "gib": sz_A, "per_domain": {k: len(v) for k, v in dom_A.items()}},
         "mix_B": {"rows": len(mix_B), "gib": sz_B, "per_domain": {k: len(v) for k, v in dom_B.items()}},
         "mix_RL": {"rows": len(mix_rl), "gib": sz_RL, "per_domain": {k: len(v) for k, v in rl_by_dom.items()}},

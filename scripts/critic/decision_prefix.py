@@ -1411,8 +1411,9 @@ def compute_decision_loss(
     raw_opt_mean = raw_opt.masked_fill(~opt_valid, 0.0).sum(dim=-1) / k_valid_all
 
     if option_z_loss_weight > 0.0:
-        # Shift-invariant gauge centering: zero gradient on (z_i - z_j), pulls option logits out of
-        # Gemma 4's [16, 30] bf16 0.125-ULP quantization zone into [-3, +3] for stock vLLM parity!
+        # Option-logit centering penalty: controls the common logit offset while preserving relative
+        # option margins (z_i - z_j), pulling option logits out of Gemma 4's [16, 30] bf16 0.125-ULP
+        # quantization zone into [-3, +3] for stock vLLM parity!
         q_loss_vec = q_loss_vec + option_z_loss_weight * raw_opt_mean.pow(2)
 
     if (

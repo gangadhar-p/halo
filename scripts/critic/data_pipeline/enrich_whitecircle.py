@@ -1,6 +1,6 @@
 """Selectively enrich a Jev v6 training pack with verified White Circle 3rd-teacher supervision (jev-v7).
 
-    enrich_wc_v7.py --base-dir ./data/samples/jev-v6-f8 \
+    enrich_whitecircle.py --base-dir ./data/samples/jev-v6-f8 \
                     --wc-labels ./data/factory/runs/whitecircle-v2/jev_v7_pack/wc_train_labels.jsonl \
                     --out-dir ./data/samples/jev-v7-f8
 

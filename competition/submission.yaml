@@ -11,25 +11,29 @@ track: "ft-gemma"
 partner_tracks: ["nebius", "modal", "white-circle", "lovable"]
 title: "Trace Critic 26B (v3-soup345): Single-Pass Agent Trace Evaluation on Gemma 4 26B-A4B"
 description: >-
-  Trace Critic 26B (tag v3-soup345) is a 284 MB BF16 PEFT LoRA (r=64, alpha=128) for stock
-  google/gemma-4-26B-A4B-it, trained with Halo 1.3.0 for the White Circle Halo Competition.
+  Trace Critic 26B (tag v3-soup345) is a 284 MiB (297.4 MB) BF16 PEFT LoRA (r=64, alpha=128) for
+  stock google/gemma-4-26B-A4B-it, trained with Halo 1.3.0 for the White Circle Halo Competition.
   It reads an agent trace at pre, post, and stop hooks and scores up to 20 independent one-token
   questions in one forward pass across the v1.4.3 taxonomy (249 tasks: outcome.holds, 9 core heads,
   32 groups, 32 choice heads, and 175 leaves; 175/175 leaves active across 3.37M+ findings).
   Key changes: (1) compiled FlexAttention, cropped global attention, trace packing, and zero-copy
-  fp32 lm_head reached 16,400-16,950 tok/s on 1x Modal B200; (2) option_z_loss_weight=0.0008-0.001
-  with pairwise rank and Brier losses fixed a -5.8pp bf16 softcap drop in stock vLLM 0.32.0
-  (0.8598 HF vs 0.8610 stock vLLM, 0 imputed rows); (3) Stage-3 continuation from Stage-2 parent
-  u14k-2092-s300400 on 32,000 balanced rows (ref_kl=0.05, lr=8e-6, WSD, seed=3107) plus QR-SVD r=64
-  merging of steps 300/400/500 (weights 0.25/0.35/0.40, svd_energy_min=1.0) lifted validation
-  val_union1269 from 0.8124 to 0.8311 (+1.87pp, P=100%); (4) native halo run score-offline-grpo
-  (72/72 White Circle policy rows) and halo launch grpo/offline ran end to end. On 3 repeats of
-  bash competition/eval.sh (1x RTX 6000 PRO, 12.8 min avg), test512_v3 reaches 0.8617 +/- 0.0061
-  (+16.64pp vs 0.6953 base; statistically tied with Stage-1 w2a_svd_679 at 0.8618 in stock vLLM),
-  while improving over Stage-1 on test512_v6 (0.8688, +1.01pp), live OOD fresh.py n=256 (0.6978,
-  +1.21pp), and test_stop1024 (0.8389, +0.24pp), with 0.7720 on fresh_s3 and 54/60 (90.0%) on
-  general_check (base 57/60). Dataset: 472,404 rows, 13 splits, 9.86 GiB, 24 public sources
-  (none dropped, incl. Stage-1 decision-v8.5-f8, bigcode/bigcodebench, fireworks-i2s-*, muse-code-*).
+  fp32 lm_head lifted 1x Modal B200 training throughput from 11.0k (M2) to 16.3-17.0k tok/s (~1.5x);
+  (2) an option-logit centering penalty (option_z_loss_weight=0.0008-0.001) with pairwise rank and
+  Brier losses fixed a -5.8pp bf16 softcap drop in stock vLLM 0.32.0 (21 -> 446 distinct margins,
+  0.06% ties; 0.8598 HF vs 0.8610 stock vLLM, 0 imputed rows); (3) Stage-3 continuation from Stage-2
+  parent u14k-2092-s300400 (52f22abd) on 32,000 balanced rows (mix_unseen_w2a_v3_bal.jsonl,
+  ref_kl=0.05, lr=8e-6, WSD, seed=3107) plus QR-SVD r=64 merging of steps 300/400/500
+  (weights 0.25/0.35/0.40, svd_energy_min=1.0) lifted frozen validation val_union1269 from 0.8124
+  to 0.8311 (+1.87pp, 100% paired bootstrap); (4) native halo run score-offline-grpo (72/72 White
+  Circle rows) and halo launch grpo/offline (10/10 steps, 1.98 s/step) ran end to end. On 3 repeats
+  of bash competition/eval.sh (1x RTX 6000 PRO, 12.8 min warm-cache avg), test512_v3 reaches
+  0.8617 +/- 0.0061 (+16.64pp vs 0.6953 base; statistically tied with Stage-1 w2a_svd_679 at 0.8619
+  HF / 0.8618 stock vLLM), while improving over Stage-1 on test512_v6 (0.8688, +1.01pp), live OOD
+  fresh.py n=256 (0.6978, +1.21pp), and test_stop1024 (0.8389, +0.24pp), with 0.7720 on fresh_s3
+  (tied vs Stage-1 0.7724) and 54/60 (90.0%) on general_check (base 57/60). Dataset: 472,404 rows,
+  13 splits, 9.86 GiB (10.59 GB), 25 public sources (none dropped, incl. Stage-1 decision-v8.5-f8,
+  AweAI-Team/Scale-SWE-Distilled-DeepSeek-v4-Pro-High-41k, bigcode/bigcodebench, fireworks-i2s-*,
+  muse-code-*).
 base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -52,7 +56,7 @@ result:
   value: 0.8617
   repeats: 3
   seed: 3107
-  conditions: "3-repeat paired base-vs-adapter official rerun of `bash competition/eval.sh` on 1x NVIDIA RTX PRO 6000 Blackwell (RTX 6000 PRO 96 GiB, PACK_MAX_TOKENS=16384, eval seeds 42/43/44, wall-clock 790s / 745s / 778s = 12.8 min mean) against immutable 40-char HF pins (`gangadhar-payyavula/trace-critic-26b@f93c67c2304b2addef5306a5345680d86c4f3faa` tag `v3-soup345`, identical `adapter_model.safetensors` sha256 `195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16` as measured weights commit `4f864de1404be204f3c7854b7ba348d84b5c47db`; dataset `gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20`). Per-repeat test512_v3 (n=512): seed 42 base 0.7104 -> ours 0.8598 (+14.94pp, Brier 0.1539, macro_stop 0.8453, leaf 0.9517, group 0.9147); seed 43 base 0.7030 -> ours 0.8699 (+16.69pp, Brier 0.1487, macro_stop 0.8206, leaf 0.9593, group 0.9235); seed 44 base 0.6724 -> ours 0.8553 (+18.29pp, Brier 0.1558, macro_stop 0.8225, leaf 0.9547, group 0.9227); 3-repeat mean base 0.6953 +/- 0.0164 -> Trace Critic 26B 0.8617 +/- 0.0061 (+16.64pp, Brier 0.1528, leaf 0.9552, group 0.9203). Live fresh.py n=256 (seed=20261207 inside eval.sh): 3-repeat mean base 0.5154 -> Trace Critic 26B 0.6978 +/- 0.0003 (+18.25pp vs base, +1.21pp vs Stage-1 w2a_svd_679 0.6857, Brier 0.2221). Stock unmodified ECR `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 --strict-logprobs` (2x RTX A6000, imputed_rows=0, seed=42): test512_v3 base 0.7130 -> Trace Critic 26B 0.8610 (+14.80pp, macro 0.8092, Brier 0.1530, acc 77.73%; zero HF-vs-vLLM serving gap vs 0.8598 HF; statistically tied with Stage-1 w2a_svd_679 0.8618 in same run, acc +1.17pp); fresh_s3 n=157 base 0.5956 -> Trace Critic 26B 0.7720 (+17.64pp, Brier 0.1832). Extended held-out splits (HF paired 1x A100-80GB, seed=42): test512_v6 (512 traces / 447 outcome rows) base 0.6975 -> Trace Critic 26B 0.8688 (+17.13pp vs base, +1.01pp vs exact same-GPU w2a_svd_679 0.8587, Brier 0.1474 vs 0.1506, macro_stop 0.8267 vs 0.8102 [+1.65pp], leaf 0.9622, group 0.9219); test_stop1024 (n=1,024) base 0.6963 -> Trace Critic 26B 0.8389 (+14.26pp vs base, +0.24pp vs w2a 0.8365, macro_stop 0.8218, Brier 0.1671, leaf 0.9548, group 0.9309). Expanded 60-task general_check (1x RTX 6000 PRO, 44.4s): base 57/60 (95.0%) -> Trace Critic 26B 54/60 (90.0%; -3/60 vs base [math 8->6, tool_use 10->9], unchanged vs Stage-1; 10/10 instruction/code/general_knowledge, 9/10 tool_use/json_schema, 6/10 math). Selected strictly zero-test-peek on frozen val_union1269 (n=1,269): among candidates within 0.1pp of top union AUROC (v3bal_cont_s300 0.8317), chose lowest Brier (0.1568 vs 0.1593) and highest 7-dom macro (0.8021), yielding 0.8124 -> 0.8311 (+1.87pp [+1.21, +2.56], P=100.0%). Training lineage & seeds: Stage-1 w2a-warm (`configs/critic/gemma4-26b-a4b-decision-v85-w2a-warm.yaml`, seed=42, train/decision-v8.5-f8.jsonl), Stage-2 u14k-2092-s300400 (seed=2092), Stage-3 v3bal-cont (seed=3107)."
+  conditions: "3-repeat paired base-vs-adapter official rerun of `bash competition/eval.sh` on 1x NVIDIA RTX PRO 6000 Blackwell (RTX 6000 PRO 96 GiB, PACK_MAX_TOKENS=16384, eval seeds 42/43/44, warm-cache wall-clock 790s / 745s / 778s = 12.8 min mean) against immutable 40-char HF pins (`gangadhar-payyavula/trace-critic-26b@f93c67c2304b2addef5306a5345680d86c4f3faa` tag `v3-soup345`, identical `adapter_model.safetensors` sha256 `195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16` as measured weights commit `4f864de1404be204f3c7854b7ba348d84b5c47db`; eval dataset `gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20`, train pin `2ba0db90`, full 13 splits on `main`). Per-repeat test512_v3 (n=512): seed 42 base 0.7104 -> ours 0.8598 (+14.94pp, Brier 0.1539, macro_stop 0.8453, leaf 0.9517, group 0.9147); seed 43 base 0.7030 -> ours 0.8699 (+16.69pp, Brier 0.1487, macro_stop 0.8206, leaf 0.9593, group 0.9235); seed 44 base 0.6724 -> ours 0.8553 (+18.29pp, Brier 0.1558, macro_stop 0.8225, leaf 0.9547, group 0.9227); 3-repeat mean base 0.6953 +/- 0.0164 -> Trace Critic 26B 0.8617 +/- 0.0061 (+16.64pp, Brier 0.1528, macro_stop 0.8295, leaf 0.9552, group 0.9203; Stage-1 w2a HF 1-rep 0.8619). Live fresh.py n=256 (3 evaluation orders on one deterministic seed=20261207 draw inside eval.sh): 3-repeat mean base 0.5154 -> Trace Critic 26B 0.6978 +/- 0.0003 execution SD (+18.25pp vs base, +1.21pp vs Stage-1 w2a_svd_679 0.6857, Brier 0.2221). Stock unmodified ECR `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 --strict-logprobs --tensor-parallel-size 2` (2x RTX A6000, imputed_rows=0, seed=42, 6,426 tok/s vs 6,826 tok/s base): test512_v3 base 0.7130 -> Trace Critic 26B 0.8610 (+14.80pp, macro 0.8092, Brier 0.1530, ECE 0.0452, acc 77.73%; close aggregate parity vs 0.8598 HF seed=42; tied with Stage-1 w2a_svd_679 0.8618 in same run, acc +1.17pp); fresh_s3 n=157 base 0.5956 -> Trace Critic 26B 0.7720 (+17.64pp, Brier 0.1832; tied vs Stage-1 0.7724). Extended held-out splits (HF paired 1x A100-80GB, seed=42): test512_v6 (512 traces / 447 outcome rows) base 0.6975 -> Trace Critic 26B 0.8688 (+17.13pp vs base, +1.01pp vs exact same-GPU w2a_svd_679 0.8587, Brier 0.1474 vs 0.1506, macro_stop 0.8267 vs 0.8102 [+1.65pp], leaf 0.9622, group 0.9219); test_stop1024 (n=1,024) base 0.6963 -> Trace Critic 26B 0.8389 (+14.26pp vs base, +0.24pp vs w2a 0.8365, macro_stop 0.8218, Brier 0.1671, leaf 0.9548, group 0.9309). Expanded 60-task general_check (1x RTX 6000 PRO, 44.4s): base 57/60 (95.0%) -> Trace Critic 26B 54/60 (90.0%; -3/60 vs base [math 8->6, tool_use 10->9], unchanged vs Stage-1; 10/10 instruction/code/general_knowledge, 9/10 tool_use/json_schema, 6/10 math). Selected on frozen val_union1269 (n=1,269): among candidates within 0.1pp of top union AUROC (v3bal_cont_s300 0.8317), chose lowest Brier (0.1568 vs 0.1593) and highest 7-dom macro (0.8021), yielding 0.8124 -> 0.8311 (+1.87pp [+1.21, +2.56], 100% paired bootstrap resamples). Negative controls on val_union1269: ref_kl=0.0 (0.8191, Brier 0.1772), v2_42k + consistency=0.25 (0.8175), offline GRPO RL (0.8148). Companion model comparisons on test512_v3: Compact E4B RL soup 0.8398; Dense 31B 600-step 0.8351 (5.5-7x slower per step). Training lineage & seeds: Stage-1 w2a-warm (`configs/critic/gemma4-26b-a4b-decision-v85-w2a-warm.yaml`, seed=2034, eval_seed=819, train/decision-v8.5-f8.jsonl; tag `w2a-svd-679` @ `c1dcf60e` shares identical weights sha256 `839c2201...` with `677f3d66`), Stage-2 u14k-2092-s300400 (`52f22abd`, seed=2092), Stage-3 v3bal-cont (seed=3107)."
   points:
     - {label: "eval.sh seed=42 (test512_v3, 1x RTX 6000 PRO)", baseline: 0.7104, value: 0.8598}
     - {label: "eval.sh seed=43 (test512_v3, 1x RTX 6000 PRO)", baseline: 0.7030, value: 0.8699}
@@ -61,6 +65,8 @@ result:
     - {label: "test512_v6 seed=42 (7-dom extended, HF 1x A100)", baseline: 0.6975, value: 0.8688}
     - {label: "test_stop1024 seed=42 (n=1,024, HF 1x A100)", baseline: 0.6963, value: 0.8389}
     - {label: "stock vLLM 0.32.0 test512_v3 (seed=42, 2x RTX A6000)", baseline: 0.7130, value: 0.8610}
+    - {label: "stock vLLM 0.32.0 fresh_s3 n=157 (seed=42, 2x RTX A6000)", baseline: 0.5956, value: 0.7720}
+    - {label: "general_check 60 tasks pass rate (1x RTX 6000 PRO)", baseline: 0.9500, value: 0.9000}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -82,20 +88,20 @@ finetune:
   dataset: "gangadhar-payyavula/trace-critic-data"
   dataset_code: "scripts/critic/data_pipeline"
   generated_with:
-    - "nebius + meta: Meta Muse-Ember-1.1 (latest free open model in Nebius ConTree sandboxes for taxonomy annotations & muse-code-* execution-verified blind coding rollouts)"
+    - "nebius + meta: Meta Muse-Ember-1.1 (open model in Nebius ConTree sandboxes for taxonomy annotations & muse-code-* execution-verified blind coding rollouts)"
     - "tinker: thinkingmachines/Inkling-2-Mini:peft:65536:free (high-throughput open-teacher trajectory sampling)"
     - "together: Prism-ML/Ternary-Bonsai-27B (third-teacher consensus)"
-    - "fireworks: thinkingmachines/Inkling-2-Small (594B MoE, execution-verified blind coding rollouts fireworks-i2s-* on bigcode/bigcodebench, SWE-smith, and SWE-rebench)"
+    - "fireworks: thinkingmachines/Inkling-2-Small (594B-param MoE, execution-verified blind coding rollouts fireworks-i2s-* on bigcode/bigcodebench, SWE-smith, and SWE-rebench)"
     - "whitecircle: domain-routed Guardrails Policy Pack (halo-agent-critic)"
   eval_command: "bash competition/eval.sh"
-  eval_data: "gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20 (eval splits unchanged; full repo holds 472,404 rows across 13 splits / 9.86 GiB including Stage-1 train/decision-v8.5-f8.jsonl and repo-held-out test512_v3, test512_v6, test_stop1024, fresh_s3) plus live fresh unseen Open-SWE-Traces shards drawn by scripts/critic/fresh.py --prompt decision-f8"
-  post: "https://x.com/Gangadhar_P/status/2132175011653861756"
+  eval_data: "gangadhar-payyavula/trace-critic-data@aae61b3ffcee5a8644879767ee858deab1eb1e20 (eval pin; train pin 2ba0db90; full main repo holds 472,404 rows across 13 splits / 9.86 GiB / 10.59 GB including Stage-1 train/decision-v8.5-f8.jsonl and repo-held-out test512_v3, test512_v6, test_stop1024, fresh_s3) plus live fresh unseen Open-SWE-Traces shards drawn by scripts/critic/fresh.py --prompt decision-f8"
+  post: "https://x.com/Gangadhar_P/status/2132175548420075579"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal 1x B200 (public.ecr.aws/whitecircle/halo:blackwell-1.3.0 & :vllm-0.32.0-1.3.0 via scripts/critic/run_modal_decision.py & run_modal_vllm_eval.py) trained the Stage-1 Gemma 4 26B-A4B MoE ladder (M1-W2a at 16,400-16,950 tok/s), built CPU QR-SVD r=64 soups, verified native halo launch grpo/offline, and ran Stage-1 stock vLLM 0.32.0 evaluations (35.3k tok/s); Nebius Token Factory ConTree sandboxes ran Meta's latest free open model (Muse-Ember-1.1) alongside Tinker trajectory sampling (thinkingmachines/Inkling-2-Mini:peft:65536:free), Together (Prism-ML/Ternary-Bonsai-27B), and Fireworks (thinkingmachines/Inkling-2-Small for fireworks-i2s-* blind coding rollouts) across 872k+ banked factory / 1.19M combined blind answers (3.37M+ findings across 175/175 leaves) and muse-code-* coding rollouts; White Circle domain-routed Guardrails Policies enriched decision-v7-f8 (+3.25pp macro p=0.007, +10.08pp desktop, 12.7x safety coverage) and decision-v8.5-f8 (10,148 matched / 1,761 enriched rows) and scored 72/72 offline GRPO trajectories live via unmodified halo run score-offline-grpo + halo launch grpo/offline; Lovable hosts our interactive 7-chapter technical report (https://agent-trace-critic.lovable.app); Hugging Face Jobs (1x H200) ran the W2b ablation and HF Hub hosts trace-critic-26b, trace-critic-data, and trace-critic-trajectories; additional single-GPU NVIDIA RTX PRO 6000 (96 GiB) and A100 (80 GiB) instances ran Stage-2/3 Trace Critic 26B (v3-soup345), the 20-step clean-room hf:// reproduction proof (820s), all 3 official repeats of bash competition/eval.sh, 60-task general_check, test512_v6, and test_stop1024; local workstations ran compact E4B ablations, Dense 31B, and stock ECR vllm-0.32.0-1.3.0 strict-logprobs parity."
+  used: "Modal 1x B200 (public.ecr.aws/whitecircle/halo:blackwell-1.3.0 & :vllm-0.32.0-1.3.0 via scripts/critic/run_modal_decision.py & run_modal_vllm_eval.py) trained the Stage-1 Gemma 4 26B-A4B MoE ladder (M1-W2a, 11.0k M2 -> 16.3-17.0k tok/s), built CPU QR-SVD r=64 soups, verified native halo launch grpo/offline (10/10 steps, 1.98 s/step), and ran Stage-1 stock vLLM 0.32.0 evaluations (35.3k tok/s on 1x B200); Nebius Token Factory ConTree sandboxes ran Meta Muse-Ember-1.1 alongside Tinker trajectory sampling (thinkingmachines/Inkling-2-Mini:peft:65536:free), Together (Prism-ML/Ternary-Bonsai-27B), and Fireworks (thinkingmachines/Inkling-2-Small 594B-param MoE for fireworks-i2s-* blind coding rollouts) across 872k+ banked factory / 1.19M combined blind answers (3.37M+ findings across 175/175 leaves) and muse-code-* coding rollouts; White Circle domain-routed Guardrails Policies enriched decision-v7-f8 (+3.25pp macro p=0.007, +10.08pp desktop, safety rows 13/25 -> 146/337 [11.2x positives / 13.5x rows]) and decision-v8.5-f8 (10,148 matched / 1,761 enriched rows) and scored 72/72 offline GRPO rows live via unmodified halo run score-offline-grpo (View.FINAL assistant outputs) + halo launch grpo/offline; Lovable hosts our interactive technical report (Main Report + 7-chapter appendix, https://agent-trace-critic.lovable.app); Hugging Face Jobs (1x H200) ran the W2b ablation and HF Hub hosts trace-critic-26b, trace-critic-data, and trace-critic-trajectories; additional single-GPU NVIDIA RTX PRO 6000 (96 GiB) and A100 (80 GiB) instances ran Stage-2/3 Trace Critic 26B (v3-soup345), the 20-step clean-room hf:// smoke reproduction (820s), all 3 official repeats of bash competition/eval.sh, 60-task general_check, test512_v6, and test_stop1024; local workstations (2x RTX A6000, 4090, 4080) ran compact E4B ablations, Dense 31B comparison runs, and stock ECR vllm-0.32.0-1.3.0 strict-logprobs parity (6,426 tok/s)."
   url: "https://agent-trace-critic.lovable.app"
   video: ""
 
@@ -108,8 +114,9 @@ trajectories:
 builds_on:
   - "google/gemma-4-26B-A4B-it (Apache-2.0)"
   - "google/gemma-4-E4B-it (Apache-2.0)"
-  - "22 permissive public HF datasets (Open-SWE-Traces, Nemotron-Agentic-v1, nebius/SWE-rebench-openhands-trajectories, nebius/SWE-agent-trajectories, SWE-smith, Multi-SWE-bench, bigcode/bigcodebench [Apache-2.0], pybot-traces, PostTrainBench [MIT], AgentTrove, Terminal-Bench 1/2, cli_trajectory_analysis, ATBench, OpenGuardrails, OSWorld, OSWorld-Verified [MIT], ApexAgents, WebArena, plus GitHub-verified OSI sources R2E-Gym [Apache-2.0], SWE-Gym [Apache-2.0], PreTrainBench/traces [MIT])"
-  - "2 additional public research HF datasets included with full attribution and zero drops (McGill-NLP/agent-reward-bench, togethercomputer/CoderForge-Preview-32B-SWE-Bench-Verified-Evaluation-trajectories)"
+  - "google/gemma-4-31B-it (Apache-2.0, hardware-limited dense comparison)"
+  - "23 permissive public HF datasets (nvidia/Open-SWE-Traces, AweAI-Team/Scale-SWE-Distilled-DeepSeek-v4-Pro-High-41k [CC BY 4.0], nvidia/Nemotron-Agentic-v1, nebius/SWE-rebench-openhands-trajectories, nebius/SWE-agent-trajectories, SWE-bench/SWE-smith-trajectories, ByteDance-Seed/Multi-SWE-bench, bigcode/bigcodebench [Apache-2.0], HuggingFaceSwarms/pybot-traces, aisa-group/PostTrainBench-Trajectories [MIT], open-thoughts/AgentTrove, yoonholee/terminalbench-trajectories, harborframework/terminal-bench-2-leaderboard, xz-Sean/cli_trajectory_analysis, AI45Research/ATBench, openguardrails/OpenGuardrails, nace-ai/osworld-judge-probe, xlangai/ubuntu_osworld_verified_trajs [MIT], mercor/ApexAgentsRecipe-TBench2_1-EvalTraces [MIT], thuml/webarena-world-model-cot [MIT], plus GitHub-verified OSI sources R2E-Gym/R2EGym-Verifier-Trajectories [Apache-2.0], SWE-Gym/OpenHands-Sampled-Trajectories [Apache-2.0], PreTrainBench/traces [MIT])"
+  - "2 additional public research HF datasets without upstream SPDX tags included with full attribution and takedown notice (McGill-NLP/agent-reward-bench, togethercomputer/CoderForge-Preview-32B-SWE-Bench-Verified-Evaluation-trajectories)"
 writeup: "https://agent-trace-critic.lovable.app"
 artifacts:
   - "competition/evidence/halo_critic_26b_eval_summary.json"
@@ -120,24 +127,26 @@ agents:
 notes: >-
   Trace Critic 26B (tag v3-soup345, HF commit f93c67c2304b2addef5306a5345680d86c4f3faa,
   adapter_model.safetensors sha256 195b4e1e65d88242498fecaf4c1a4b160ca49a6f627cfbdeb27547bf10f46f16)
-  is a 284 MB BF16 PEFT LoRA (r=64, alpha=128) for stock google/gemma-4-26B-A4B-it.
-  Selected on frozen val_union1269 (+1.87pp vs Stage-1 w2a_svd_679, P=100%). On test512_v3 it
-  ties Stage-1 (0.8617 +/- 0.0061 3-rep HF / 0.8610 stock vLLM vs 0.8618; +16.64pp vs base),
-  while improving on test512_v6 (0.8688 vs 0.8587 same-GPU, +1.01pp, macro_stop +1.65pp),
-  live fresh.py n=256 (0.6978 vs 0.6857, +1.21pp), and test_stop1024 (0.8389 vs 0.8365, +0.24pp).
-  Dataset prepared via scripts/critic/data_pipeline/ and scripts/critic/prepare_hf_release.py
-  --license-policy full-public --fail-on-forbidden: 472,404 rows, 13 splits (incl. Stage-1
-  train/decision-v8.5-f8.jsonl), 9.86 GiB, 24 public sources (0 dropped, 0 overlap,
-  100/100 random audit pass). Redacted agent traces: 12,628 turns across 3 sessions.
+  is a 284 MiB (297.4 MB) BF16 PEFT LoRA (r=64, alpha=128) for stock google/gemma-4-26B-A4B-it.
+  Selected on frozen val_union1269 (+1.87pp vs Stage-1 w2a_svd_679, 100% paired bootstrap). On
+  test512_v3 it ties Stage-1 (0.8617 +/- 0.0061 3-rep HF / 0.8610 stock vLLM vs 0.8619 HF / 0.8618
+  vLLM; +16.64pp vs base), ties on fresh_s3 (0.7720 vs 0.7724), and improves on test512_v6 (0.8688
+  vs 0.8587 same-GPU, +1.01pp, macro_stop +1.65pp), live fresh.py n=256 (0.6978 vs 0.6857, +1.21pp),
+  and test_stop1024 (0.8389 vs 0.8365, +0.24pp). Dataset prepared via scripts/critic/data_pipeline/
+  and scripts/critic/prepare_hf_release.py --license-policy full-public --fail-on-forbidden:
+  472,404 rows, 13 splits (incl. Stage-1 train/decision-v8.5-f8.jsonl), 9.86 GiB (10.59 GB), 25
+  public sources (0 dropped, 0 exact train/eval overlap, 100/100 random audit pass). Redacted agent
+  traces: 12,628 turns across 3 sessions.
 limitations: >-
-  On test512_v3, Trace Critic 26B is statistically tied with Stage-1 w2a_svd_679 (gains on browser,
-  desktop, ptb, and terminal were offset by pybot and swe variance on this 512-trace split); gains
-  over Stage-1 appear on test512_v6 (+1.01pp), live fresh.py (+1.21pp), and test_stop1024 (+0.24pp).
-  General capability on 60-task general_check is 54/60 (90.0%) vs 57/60 (95.0%) base (-3/60: math
-  8->6, tool_use 10->9; unchanged from Stage-1). Live fresh.py tests SWE stops only; other domains
-  use repo-disjoint held-out splits. Prefix budget is 6,144 tokens inside 8,192 (longer traces use
-  evidence-last head+tail clipping). Upstream PostTrainBench has 28 audited held=True runs with
-  unflagged integrity issues (competition/ptb-rule9-audit.tsv), left untouched. Two public research
-  datasets are included with attribution and a takedown contact.
+  On test512_v3 and fresh_s3, Trace Critic 26B is statistically tied with Stage-1 w2a_svd_679 (gains
+  on browser, desktop, ptb, and terminal were offset by pybot and swe variance on the 512-trace
+  test512_v3 split); gains over Stage-1 appear on test512_v6 (+1.01pp), live fresh.py (+1.21pp),
+  and test_stop1024 (+0.24pp). General capability on 60-task general_check is 54/60 (90.0%) vs 57/60
+  (95.0%) base (-3/60: math 8->6, tool_use 10->9; unchanged from Stage-1). Live fresh.py tests SWE
+  stops only (3 evaluation orders on one deterministic 256-trace draw); other domains use
+  repo-disjoint held-out splits. Prefix budget is 6,144 tokens inside 8,192 (longer traces use
+  evidence-last head+tail clipping). Upstream PostTrainBench has 28 audited held=True runs (29 rows)
+  with unflagged integrity issues (competition/ptb-rule9-audit.tsv), left untouched. Two public
+  research datasets without upstream SPDX tags are included with attribution and a takedown contact.
 extra:
   model: "google/gemma-4-26B-A4B-it"

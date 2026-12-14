@@ -80,6 +80,26 @@ def test_build_groups_rewards_and_prompt_parity() -> None:
     g_leaf = groups[2]
     l_rew = {c[0]["content"]: r for c, r in zip(g_leaf["completions"], g_leaf["rewards"], strict=True)}
     assert l_rew == {"Yes": 1.0, "No": -1.0}
+    assert [g["answer"] for g in groups] == ["No", "B", "Yes"]
+
+
+def test_build_groups_boxed_scores_with_stock_halo_accuracy_reward() -> None:
+    repo_root = str(Path(__file__).resolve().parents[2])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    from halo.rewards.graders.verifiable import accuracy_reward  # noqa: PLC0415
+
+    row_fail = _make_row("t-box", y_hold=0, severe=True)
+    groups = bdog.build_groups_for_row(row_fail, include_verdict=True, include_leaf=True, boxed=True)
+    for g in groups:
+        assert "answer" in g and isinstance(g["answer"], str) and g["answer"]
+        rews = accuracy_reward(
+            completions=g["completions"],
+            answer=[g["answer"]] * len(g["completions"]),
+        )
+        assert sorted(rews, reverse=True)[0] == 1.0
+        assert sum(1 for s in rews if s == 1.0) == 1
+        assert all(s in (0.0, 1.0) for s in rews)
 
 
 def test_build_dataset_enforces_zero_leak_and_train_only(tmp_path: Path) -> None:

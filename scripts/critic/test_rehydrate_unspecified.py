@@ -83,6 +83,7 @@ def test_annotation_only_to_rehydration_exact_sha256_roundtrip(tmp_path: Path) -
         dataset_repo="gangadhar-payyavula/halo-decision-trajectories-v8.5",
         license_policy="annotation-only",
         dry_run=False,
+        splits=("train",),
     )
     assert stats["train"]["kept_rows"] == 6
     assert stats["train"]["dropped_forbidden"] == 0
