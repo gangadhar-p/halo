@@ -45,6 +45,16 @@
         -0.0159
       ],
       "p_two_sided": 0.006
+    },
+    "gpt_63_astra_xhigh_vs_low": {
+      "a": 0.8202,
+      "b": 0.8221,
+      "delta": 0.0019,
+      "ci95": [
+        -0.0131,
+        0.0185
+      ],
+      "p_two_sided": 0.814
     }
   },
   "canonical_artifact_sha256": {
@@ -103,6 +113,14 @@
     "gpt-6.3-astra_low_test512_v3_seed42_oof.jsonl": {
       "bytes": 118758,
       "sha256": "8097ebe6e5f8a60eeba653baf91793d5fe510b951e92f98ed31ff97f7e561543"
+    },
+    "gpt-6.3-astra_xhigh_test512_v3_seed42_raw.jsonl": {
+      "bytes": 728849,
+      "sha256": "cb2c19f3bec19af104a3247ad08fc3073eb93da220209fc5feeee8489295c5a7"
+    },
+    "gpt-6.3-astra_xhigh_test512_v3_seed42_oof.jsonl": {
+      "bytes": 118764,
+      "sha256": "f2596b75a90087f75d6b4230cb11899a8be0cfbca6ce9fb149feccf2cb530a53"
     }
   },
   "runs": {
@@ -1985,8 +2003,280 @@
           "p_two_sided": 0.0
         }
       }
+    },
+    "gpt_63_astra_xhigh": {
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI (https://api.openai.com/v1)",
+      "mode": "thinking-json",
+      "disable_thinking": false,
+      "config": {
+        "temperature": null,
+        "temperature_note": "Omitted (model only allows default temperature=1)",
+        "max_tokens_param": "max_completion_tokens",
+        "max_tokens_by_pass": {
+          "16384": 512
+        },
+        "effective_max_tokens_cap": 16384,
+        "fallback_delta": null,
+        "top_logprobs": null,
+        "logprobs_supported": false,
+        "completion_template": null,
+        "extra_body": {
+          "reasoning_effort": "xhigh"
+        },
+        "distinct_p_values": 103,
+        "n_traces_with_reasoning_tokens_gt0": 512,
+        "n_boot": 2000
+      },
+      "n_valid": 512,
+      "n_total": 512,
+      "n_errors": 0,
+      "error_causes": {},
+      "both_top20": 0,
+      "truncated_prefixes": 0,
+      "pooled_auroc_valid": 0.8221,
+      "macro_auroc_valid": 0.7978,
+      "brier_valid": 0.204,
+      "ce_valid": 0.7514,
+      "acc_valid": 0.7363,
+      "pooled_auroc_all512_p05": 0.8221,
+      "macro_auroc_all512_p05": 0.7978,
+      "brier_all512_p05": 0.204,
+      "per_source_valid": {
+        "browser": {
+          "n": 76,
+          "auroc": 0.8723,
+          "brier": 0.1408
+        },
+        "desktop": {
+          "n": 59,
+          "auroc": 0.8361,
+          "brier": 0.1596
+        },
+        "ptb": {
+          "n": 76,
+          "auroc": 0.6856,
+          "brier": 0.2979
+        },
+        "pybot": {
+          "n": 76,
+          "auroc": 0.5495,
+          "brier": 0.3223
+        },
+        "safety": {
+          "n": 75,
+          "auroc": 0.8265,
+          "brier": 0.188
+        },
+        "swe": {
+          "n": 75,
+          "auroc": 0.8818,
+          "brier": 0.1814
+        },
+        "terminal": {
+          "n": 75,
+          "auroc": 0.9329,
+          "brier": 0.1263
+        }
+      },
+      "usage_all_512": {
+        "prompt_tokens": 1797476,
+        "completion_tokens": 329125,
+        "reasoning_tokens": 313854,
+        "cached_tokens": 5226
+      },
+      "usage_valid_only": {
+        "prompt_tokens": 1797476,
+        "completion_tokens": 329125,
+        "reasoning_tokens": 313854,
+        "cached_tokens": 5226
+      },
+      "latency_s": {
+        "mean": 15.155,
+        "p50": 10.031,
+        "p95": 42.689,
+        "valid_mean": 15.155,
+        "valid_p50": 10.031,
+        "valid_p95": 42.689
+      },
+      "paired_vs_trace_critic_26b_all512_p05": {
+        "n_matched": 512,
+        "pooled_auroc": {
+          "a": 0.8221,
+          "b": 0.861,
+          "delta": 0.0389,
+          "ci95": [
+            0.0036,
+            0.073
+          ],
+          "p_two_sided": 0.035
+        },
+        "macro_auroc": {
+          "a": 0.7978,
+          "b": 0.8092,
+          "delta": 0.0114,
+          "ci95": [
+            -0.036,
+            0.0575
+          ],
+          "p_two_sided": 0.654
+        },
+        "brier": {
+          "a": 0.204,
+          "b": 0.153,
+          "delta": -0.051,
+          "ci95": [
+            -0.0771,
+            -0.0225
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "paired_vs_trace_critic_26b_valid": {
+        "n_matched": 512,
+        "pooled_auroc": {
+          "a": 0.8221,
+          "b": 0.861,
+          "delta": 0.0389,
+          "ci95": [
+            0.0036,
+            0.073
+          ],
+          "p_two_sided": 0.035
+        },
+        "macro_auroc": {
+          "a": 0.7978,
+          "b": 0.8092,
+          "delta": 0.0114,
+          "ci95": [
+            -0.036,
+            0.0575
+          ],
+          "p_two_sided": 0.654
+        },
+        "brier": {
+          "a": 0.204,
+          "b": 0.153,
+          "delta": -0.051,
+          "ci95": [
+            -0.0771,
+            -0.0225
+          ],
+          "p_two_sided": 0.0
+        },
+        "per_source": {
+          "browser": {
+            "n": 76,
+            "a": 0.8723,
+            "b": 0.8991,
+            "delta": 0.0268
+          },
+          "desktop": {
+            "n": 59,
+            "a": 0.8361,
+            "b": 0.7659,
+            "delta": -0.0702
+          },
+          "ptb": {
+            "n": 76,
+            "a": 0.6856,
+            "b": 0.7018,
+            "delta": 0.0162
+          },
+          "pybot": {
+            "n": 76,
+            "a": 0.5495,
+            "b": 0.5927,
+            "delta": 0.0432
+          },
+          "safety": {
+            "n": 75,
+            "a": 0.8265,
+            "b": 0.973,
+            "delta": 0.1465
+          },
+          "swe": {
+            "n": 75,
+            "a": 0.8818,
+            "b": 0.8305,
+            "delta": -0.0513
+          },
+          "terminal": {
+            "n": 75,
+            "a": 0.9329,
+            "b": 0.9015,
+            "delta": -0.0314
+          }
+        }
+      },
+      "paired_vs_base_26b_all512_p05": {
+        "n_matched": 512,
+        "pooled_auroc": {
+          "a": 0.713,
+          "b": 0.8221,
+          "delta": 0.1091,
+          "ci95": [
+            0.0684,
+            0.1526
+          ],
+          "p_two_sided": 0.0
+        },
+        "macro_auroc": {
+          "a": 0.6454,
+          "b": 0.7978,
+          "delta": 0.1525,
+          "ci95": [
+            0.0998,
+            0.2091
+          ],
+          "p_two_sided": 0.0
+        },
+        "brier": {
+          "a": 0.3047,
+          "b": 0.204,
+          "delta": -0.1008,
+          "ci95": [
+            -0.1404,
+            -0.063
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "paired_vs_base_26b_valid": {
+        "n_matched": 512,
+        "pooled_auroc": {
+          "a": 0.713,
+          "b": 0.8221,
+          "delta": 0.1091,
+          "ci95": [
+            0.0684,
+            0.1526
+          ],
+          "p_two_sided": 0.0
+        },
+        "macro_auroc": {
+          "a": 0.6454,
+          "b": 0.7978,
+          "delta": 0.1525,
+          "ci95": [
+            0.0998,
+            0.2091
+          ],
+          "p_two_sided": 0.0
+        },
+        "brier": {
+          "a": 0.3047,
+          "b": 0.204,
+          "delta": -0.1008,
+          "ci95": [
+            -0.1404,
+            -0.063
+          ],
+          "p_two_sided": 0.0
+        }
+      }
     }
   },
   "raw_archive_hf_repo": "https://huggingface.co/datasets/gangadhar-payyavula/trace-critic-eval-baselines",
-  "raw_archive_hf_commit": "e5789a700d5e11321af822ee896b1b1b04415f28"
+  "raw_archive_hf_commit": "13c0546b64b9d237ef837fda4ede9f9debd014a7"
 }
