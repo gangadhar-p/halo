@@ -41,7 +41,7 @@ Metric: pooled outcome AUROC (except `general_check.py`). Model selection used f
 |---|---:|---:|---:|---:|---|
 | `test512_v3` (`eval.sh`, `1× RTX 6000 PRO`, 3 repeats, `12.8 min`) | `512` | `0.6953 ± 0.0164` | `0.8619` *(1 rep)* | **`0.8617 ± 0.0061`** | `+16.64pp` / tie |
 | `test512_v3` (stock vLLM 0.32.0 `--strict-logprobs`, `imp=0`) | `512` | `0.7130` | `0.8618` | **`0.8610`** (`77.73%` acc) | `+14.80pp` / tie (`−0.08pp`) |
-| `test512_v6` (7-dom extended, HF paired `1× A100`, `seed=42`) | `512` | `0.6975` | `0.8587` | **`0.8688`** (`0.1474` Brier) | `+17.13pp` / **`+1.01pp`** |
+| `test512_v6` (7-dom extended, HF paired `1× A100`, `seed=42`) | `447 / 512` | `0.6975` | `0.8587` | **`0.8688`** (`0.1474` Brier) | `+17.13pp` / **`+1.01pp`** |
 | `test_stop1024` (pre-stop, HF paired `1× A100`, `seed=42`) | `1,024` | `0.6963` | `0.8365` | **`0.8389`** (`0.8218` macro) | `+14.26pp` / **`+0.24pp`** |
 | `fresh.py` (live unseen SWE in `eval.sh`, `1× RTX 6000 PRO`, 3 reps) | `256` | `0.5154` | `0.6857` | **`0.6978 ± 0.0003`** | `+18.25pp` / **`+1.21pp`** |
 | `fresh_s3` (static unseen SWE, stock vLLM 0.32.0) | `157` | `0.5956` | `0.7724` | **`0.7720`** | `+17.64pp` / tie |

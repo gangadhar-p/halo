@@ -869,7 +869,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Evaluate an OpenAI-compatible API model on Trace Critic benchmarks.")
     p.add_argument("--model", required=True, help="Remote model ID (e.g. deepseek-ai/DeepSeek-V4.1-Flash-1017)")
     p.add_argument("--base-url", default=DEFAULT_BASE_URL, help=f"OpenAI-compatible base URL (default: {DEFAULT_BASE_URL})")
-    p.add_argument("--api-key-env", default="NEBIUS_API_KEY", help="Env var holding the API key (fallback: OPENAI_API_KEY)")
+    p.add_argument("--api-key-env", default="NEBIUS_API_KEY", help="Env var holding the API key for --base-url")
     p.add_argument("--dataset", default=DEFAULT_DATASET, help="Local JSONL path or hf:// URI")
     p.add_argument("--max-traces", type=int, default=512, help="Stratified trace budget (default: 512, matching eval.sh)")
     p.add_argument("--hook", default="", help="Optional hook filter (e.g. stop)")
@@ -897,9 +897,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    api_key = os.environ.get(args.api_key_env) or os.environ.get("OPENAI_API_KEY") or ""
+    api_key = os.environ.get(args.api_key_env, "")
     if not api_key.strip():
-        raise SystemExit(f"ERROR: Set {args.api_key_env} (or OPENAI_API_KEY) in the environment.")
+        raise SystemExit(f"ERROR: Set {args.api_key_env} in the environment.")
 
     ds_path = hf_uri.resolve_dataset_uri(args.dataset)
     rows = load_rows_stratified(
